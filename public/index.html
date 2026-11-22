@@ -71,6 +71,8 @@ td .x{min-height:36px;padding:0 10px;font-size:14px}
 .add.c{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) auto}
 .note{font-size:13px;color:var(--mute);margin:14px 0 0}
 pre,.scroll{overflow-x:auto}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:end}.row2 button{font-size:20px;padding:0 12px}
+.hint{font-size:14px;margin:10px 0 0;color:var(--mute)}.hint b{color:var(--ink);font-weight:500}.hint.err b{color:var(--neg)}
 .ov{position:fixed;inset:0;background:rgb(0 0 0/.55);display:grid;place-items:center;padding:16px;z-index:9}.ov form{width:min(100%,380px)}
 .who{background:transparent;color:inherit;border:1px solid currentColor;opacity:.75;min-height:32px;font-size:13px;margin-left:8px;padding:0 10px}
 @media(max-width:600px){.row,.add,.add.c{grid-template-columns:minmax(0,1fr)}.bars .r{grid-template-columns:minmax(0,7em) minmax(0,1fr) auto}
@@ -122,6 +124,16 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
     <label>Где / за что<input id="pNote" maxlength="120" placeholder="Например, супермаркет"></label>
     <button class="go o" id="pGo" type="button">Записать оплату картой</button>
     <p class="msg" id="pMsg"></p>
+  </div>
+  <div class="box">
+    <h2>Перевод между счетами</h2>
+    <p class="mute">Снять наличные с карты, пополнить карту, перекинуть деньги члену семьи. Общий баланс семьи не меняется.</p>
+    <div class="row2"><label>Откуда<select id="tFrom"></select></label><button type="button" id="tSwap" aria-label="Поменять счета местами" title="Поменять местами">⇄</button><label>Куда<select id="tTo"></select></label></div>
+    <label>Сумма, ₴<input id="tAmt" inputmode="decimal" placeholder="0"></label>
+    <label>Комментарий<input id="tNote" maxlength="120" placeholder="Например, снял в банкомате"></label>
+    <p class="hint" id="tHint"></p>
+    <button class="go" id="tGo" type="button">Перевести</button>
+    <p class="msg" id="tMsg"></p>
   </div>
 </section>
 
@@ -192,7 +204,7 @@ const totalAt=ds=>A.reduce((s,a)=>s+(+a.initial||0),0)+T.reduce((s,t)=>t.date<=d
 function setSync(t,c){const s=$('#sync');s.textContent=t;s.className='sync '+(c||'')}
 function msg(id,t,err){const m=$(id);m.textContent=t;m.className='msg'+(err?' err':'')}
 function fillSel(sel,opts,first){const el=$(sel),v=el.value;el.innerHTML=(first?`<option value="">${first}</option>`:'')+opts.map(o=>`<option value="${esc(o.id)}">${esc(o.name)}</option>`).join('');if([...el.options].some(o=>o.value===v))el.value=v}
-function disableWrite(why){canWrite=false;document.querySelectorAll('#txForm button,#txForm input,#txForm select,#pGo,#pAmt,#pCat,#pNote,.add button,.add input,.add select').forEach(e=>e.disabled=true);if(why){msg('#fMsg',why,1);msg('#pMsg',why,1)}}
+function disableWrite(why){canWrite=false;document.querySelectorAll('#txForm button,#txForm input,#txForm select,#pGo,#pAmt,#pCat,#pNote,#tGo,#tAmt,#tNote,#tFrom,#tTo,#tSwap,.add button,.add input,.add select').forEach(e=>e.disabled=true);if(why){msg('#fMsg',why,1);msg('#pMsg',why,1)}}
 
 function render(){
   const[y,mo]=month.split('-').map(Number);$('#mlabel').textContent=MON[mo-1]+' '+y;
@@ -211,7 +223,9 @@ function render(){
   const kn=$('#kNet');kn.textContent=(mIn-mOut>0?'+':'')+money(mIn-mOut);kn.className=mIn-mOut<0?'neg':'inc';
   $('#accs').innerHTML=A.length?A.map(a=>{const b=accBal(a,asOf);return `<div class="acc ${a.type==='card'?'card':''}"><div class="t">${TYPES[a.type]||'Счёт'}</div><div class="n">${esc(a.name)}</div><div class="b ${b<0?'neg':''}">${money(b)}</div></div>`}).join(''):'<div class="empty">Счетов пока нет — добавьте их в настройках внизу страницы.</div>';
   // selects
-  fillSel('#fAcc',A);fillSel('#fTo',A);
+  fillSel('#fAcc',A);fillSel('#fTo',A);fillSel('#tFrom',A);fillSel('#tTo',A);
+  if(A.length>1&&$('#tTo').value===$('#tFrom').value)$('#tTo').value=A.find(a=>a.id!==$('#tFrom').value).id;
+  tHint();
   fillSel('#fCat',C.filter(c=>c.kind===(kind==='income'?'income':'expense')));
   fillSel('#pCat',C.filter(c=>c.kind==='expense'));
   const cards=A.filter(a=>a.type==='card');if(!cards.some(c=>c.id===payCard))payCard=cards[0]?.id||null;
@@ -270,6 +284,12 @@ function drawBars(id,key,color){
 function drawAll(){drawLine();drawBars('#barOut','out','#ff4f00');drawBars('#barIn','inc','var(--inc)')}
 const ro=new ResizeObserver(drawAll);ro.observe($('#saldoFig'));ro.observe($('#barOut').parentNode);
 
+function tHint(){const f=acc($('#tFrom').value),t=acc($('#tTo').value),amt=parseAmt($('#tAmt').value)||0,td=today(),h=$('#tHint');
+  if(!f||!t){h.textContent=A.length<2?'Для перевода нужно хотя бы два счёта — добавьте их в настройках.':'';h.className='hint';return}
+  if(f.id===t.id){h.innerHTML='Выберите два разных счёта.';h.className='hint err';return}
+  const bf=accBal(f,td),bt=accBal(t,td);
+  h.innerHTML=`${esc(f.name)}: ${money(bf)} → <b>${money(bf-amt)}</b><br>${esc(t.name)}: ${money(bt)} → <b>${money(bt+amt)}</b>`+(amt>0&&amt>bf?'<br><b>Сумма больше, чем есть на счёте</b>':'');
+  h.className='hint'+(amt>0&&amt>bf?' err':'')}
 function setKind(k){kind=k;document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
   $('#fToW').hidden=k!=='transfer';$('#fCatW').hidden=k==='transfer';$('#fAccL').textContent=k==='transfer'?'Со счёта':'Счёт';
   $('#fGo').textContent={expense:'Добавить расход',income:'Добавить доход',transfer:'Перевести'}[k];render()}
@@ -288,6 +308,12 @@ $('#txForm').addEventListener('submit',e=>{e.preventDefault();
   if(kind==='transfer'){o.toAccountId=$('#fTo').value;if(!o.toAccountId||o.toAccountId===o.accountId)return msg('#fMsg','Выберите другой счёт для перевода',1)}
   else{o.categoryId=$('#fCat').value;if(!o.categoryId)return msg('#fMsg','Добавьте категорию в настройках',1)}
   save(o,'#fMsg',['#fAmt','#fNote'],'#fGo')});
+['#tFrom','#tTo'].forEach(x=>$(x).addEventListener('change',tHint));$('#tAmt').addEventListener('input',tHint);
+$('#tSwap').addEventListener('click',()=>{const a=$('#tFrom').value;$('#tFrom').value=$('#tTo').value;$('#tTo').value=a;tHint()});
+$('#tGo').addEventListener('click',async()=>{const amt=parseAmt($('#tAmt').value),from=$('#tFrom').value,to=$('#tTo').value;
+  if(!from||!to)return msg('#tMsg','Добавьте хотя бы два счёта в настройках',1);if(from===to)return msg('#tMsg','Выберите два разных счёта',1);
+  if(!(amt>0))return msg('#tMsg','Введите сумму больше нуля',1);
+  await save({type:'transfer',amount:amt,accountId:from,toAccountId:to,date:today(),note:$('#tNote').value.trim()},'#tMsg',['#tAmt','#tNote'],'#tGo');tHint()});
 $('#payCards').addEventListener('click',e=>{const b=e.target.closest('[data-card]');if(b){payCard=b.dataset.card;render()}});
 $('#pGo').addEventListener('click',()=>{const amt=parseAmt($('#pAmt').value);
   if(!payCard)return msg('#pMsg','Добавьте карточный счёт',1);if(!(amt>0))return msg('#pMsg','Введите сумму больше нуля',1);
