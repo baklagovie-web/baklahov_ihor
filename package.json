@@ -1,0 +1,15 @@
+{
+  "name": "family-budget",
+  "version": "1.0.0",
+  "description": "Семейный бюджет: счета, категории, сальдо по дням, синхронизация для всей семьи",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "pg": "^8.13.1"
+  }
+}
