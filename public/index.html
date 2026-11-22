@@ -344,7 +344,7 @@ const API={key:'',name:''};
 try{API.key=localStorage.getItem('fb_key')||'';API.name=localStorage.getItem('fb_name')||''}catch(e){}
 function showLogin(err){$('#login').hidden=false;$('#lErr').textContent=err||'';$('#lName').value=API.name;setTimeout(()=>$(API.name?'#lPass':'#lName').focus(),50)}
 async function api(method,url,body){
-  const r=await fetch(url,{method,headers:{'Content-Type':'application/json','X-Family-Key':API.key},body:body?JSON.stringify(body):undefined});
+  let r;try{r=await fetch(url,{method,headers:{'Content-Type':'application/json','X-Family-Key':API.key},body:body?JSON.stringify(body):undefined})}catch(e){throw{code:'net'}}
   if(r.status===401){showLogin('Неверный пароль');throw{code:'auth'}}
   const j=await r.json().catch(()=>({}));if(!r.ok)throw{code:r.status===409?'used':'server',message:j.error};return j}
 const listeners={};
@@ -363,7 +363,7 @@ function start(){if(started)return;started=true;db=fdb;user=fuser;me=API.name;
   poll();setInterval(()=>{if(!document.hidden)poll()},5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()})}
 $('#lForm').addEventListener('submit',async e=>{e.preventDefault();API.name=$('#lName').value.trim();API.key=$('#lPass').value;$('#lErr').textContent='Проверяю…';
   try{await api('GET','/api/state');try{localStorage.setItem('fb_key',API.key);localStorage.setItem('fb_name',API.name)}catch(e){}$('#login').hidden=true;$('#lPass').value='';me=API.name;start();poll()}
-  catch(err){if(err.code!=='auth')$('#lErr').textContent='Сервер недоступен. Если сайт только что проснулся, подождите минуту и попробуйте снова.'}});
+  catch(err){if(err.code!=='auth')$('#lErr').textContent=err.message?'Ошибка сервера: '+err.message:'Сервер недоступен. Если сайт только что проснулся, подождите минуту и попробуйте снова.'}});
 $('#logout').addEventListener('click',()=>{try{localStorage.removeItem('fb_key')}catch(e){}API.key='';showLogin('')});
 render();
 if(API.key&&API.name)start();else showLogin('');
