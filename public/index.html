@@ -149,7 +149,7 @@ details.rtxt summary{cursor:pointer;color:var(--mute);font-size:13px;margin-top:
 tr.flash td{background:color-mix(in srgb,var(--acc) 22%,transparent)!important}
 @media(max-width:600px){.sbtn span{display:none}.sbtn{padding:0 14px}}
 .pm{width:48px;height:48px;min-height:48px;padding:0;border-radius:50%;font-size:30px;font-weight:700;line-height:1;color:#fff;display:grid;place-items:center;box-shadow:0 8px 18px -8px rgb(15 23 42/.45)}
-.pm.inc{background:linear-gradient(135deg,#34d399,#0f9f6e)}.pm.exp{background:linear-gradient(135deg,#ff8a5b,#e5483d)}.pm:hover{transform:translateY(-1px)}
+.pm.trf{background:linear-gradient(135deg,#4f8df7,#1d4ed8)}.qbox.trf .qamt input{color:#2f6fe4}.qbox.trf .go{background:linear-gradient(135deg,#4f8df7,#1d4ed8);color:#fff}.pm.inc{background:linear-gradient(135deg,#34d399,#0f9f6e)}.pm.exp{background:linear-gradient(135deg,#ff8a5b,#e5483d)}.pm:hover{transform:translateY(-1px)}
 .qbox{width:min(100%,560px);max-height:calc(100vh - 32px);overflow:auto}
 .qamt{display:flex;align-items:baseline;gap:8px;border-bottom:2px solid var(--line);margin:4px 0 14px;padding-bottom:4px}.qamt:focus-within{border-color:var(--acc)}
 .qamt input{font-size:44px;font-weight:800;letter-spacing:-.02em;border:0;background:transparent;min-height:64px;padding:0;flex:1}.qamt input:focus{background:transparent;border:0}.qamt span{font-size:28px;font-weight:800;color:var(--mute)}
@@ -166,7 +166,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding:10
 
 <header class="band top">
   <div><h1>Семейный бюджет</h1><span id="sync" class="sync">Подключение…</span><button class="who" id="logout" type="button">Сменить пользователя</button></div>
-  <div class="tb"><button type="button" class="pm inc" id="qInc" aria-label="Добавить доход" title="Доход">+</button><button type="button" class="pm exp" id="qExp" aria-label="Добавить расход" title="Расход">−</button><button type="button" class="sbtn" id="sOpen" aria-label="Поиск операций" title="Поиск (Ctrl+K)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Поиск</span></button><div class="month"><button id="prev" aria-label="Предыдущий месяц">‹</button><b id="mlabel"></b><button id="next" aria-label="Следующий месяц">›</button></div></div>
+  <div class="tb"><button type="button" class="pm inc" id="qInc" aria-label="Добавить доход" title="Доход">+</button><button type="button" class="pm exp" id="qExp" aria-label="Добавить расход" title="Расход">−</button><button type="button" class="pm trf" id="qTrf" aria-label="Перевод между счетами" title="Перевод между счетами"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15M15 4l4 4-4 4"/><path d="M20 16H5M9 12l-4 4 4 4"/></svg></button><button type="button" class="sbtn" id="sOpen" aria-label="Поиск операций" title="Поиск (Ctrl+K)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Поиск</span></button><div class="month"><button id="prev" aria-label="Предыдущий месяц">‹</button><b id="mlabel"></b><button id="next" aria-label="Следующий месяц">›</button></div></div>
   <nav class="nav" aria-label="Разделы"><a href="#obzor">Обзор</a><a href="#operacii">Операции</a><a href="#plan">План</a><a href="#scheta">Счета</a><a href="#kategorii">Категории</a><a href="#import">Импорт</a><a href="#nastroyki">Настройки</a></nav>
 </header>
 
@@ -354,7 +354,10 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding:10
   <div class="ph" style="margin-bottom:6px"><h2 id="qTitle">Новый расход</h2><button type="button" class="x" id="qClose">Закрыть</button></div>
   <div class="qamt"><input id="qAmt" inputmode="decimal" placeholder="0" aria-label="Сумма" enterkeyhint="done"><span id="qCur">₴</span></div>
   <div class="qcats" id="qCats" role="listbox" aria-label="Категория"></div>
-  <div class="row"><label>Счёт<select id="qAcc"></select></label><label>Дата<input type="date" id="qDate"></label></div>
+  <div class="row2" id="qTrW" hidden><label>Откуда<select id="qFrom"></select></label><button type="button" id="qSwap" aria-label="Поменять счета местами" title="Поменять местами">⇄</button><label>Куда<select id="qTo"></select></label></div>
+  <label id="qToAmtW" hidden><span id="qToAmtL">Зачислено</span><input id="qToAmt" inputmode="decimal" placeholder="0"></label>
+  <p class="hint" id="qHint"></p>
+  <div class="row"><label id="qAccW">Счёт<select id="qAcc"></select></label><label>Дата<input type="date" id="qDate"></label></div>
   <label>Комментарий<input id="qNote" maxlength="120" placeholder="Необязательно"></label>
   <button class="go" id="qSave" type="button">Сохранить</button><p class="msg" id="qMsg"></p>
 </div></div>
@@ -456,7 +459,7 @@ function render(){
   const fw=$('#flWho').value,fa=$('#flAcc').value,ft=$('#flType').value;
   const list=mT.filter(t=>(!fw||t.by===fw)&&(!fa||t.accountId===fa||t.toAccountId===fa)&&(!ft||t.type===ft)).sort((a,b)=>b.date.localeCompare(a.date)||(b.createdAt||0)-(a.createdAt||0));
   if(!document.activeElement?.classList?.contains('tcat'))$('#txT tbody').innerHTML=list.map(t=>{const sign=t.type==='income'?'+':t.type==='expense'?'−':'';const cls=t.type==='income'?'inc':t.type==='expense'?'exp':'';
-    const c=t.type==='transfer'?'🔁 Перевод':canWrite&&db?`<select class="tcat" data-id="${esc(t.id)}" aria-label="Категория">${t.categoryId&&cat(t.categoryId)?'':'<option value="">Без категории</option>'}${C.filter(x=>x.kind===t.type).map(x=>`<option value="${esc(x.id)}" ${x.id===t.categoryId?'selected':''}>${esc(x.name)}</option>`).join('')}</select>`:catIcon(cat(t.categoryId))+' '+esc(cat(t.categoryId)?.name||'Без категории');
+    const c=t.type==='transfer'?'⇄ Перевод':canWrite&&db?`<select class="tcat" data-id="${esc(t.id)}" aria-label="Категория">${t.categoryId&&cat(t.categoryId)?'':'<option value="">Без категории</option>'}${C.filter(x=>x.kind===t.type).map(x=>`<option value="${esc(x.id)}" ${x.id===t.categoryId?'selected':''}>${esc(x.name)}</option>`).join('')}</select>`:catIcon(cat(t.categoryId))+' '+esc(cat(t.categoryId)?.name||'Без категории');
     const a=t.type==='transfer'?accIcon(acc(t.accountId))+' '+esc(acc(t.accountId)?.name||'?')+' → '+accIcon(acc(t.toAccountId))+' '+esc(acc(t.toAccountId)?.name||'?'):accIcon(acc(t.accountId))+' '+esc(acc(t.accountId)?.name||'Удалённый счёт');
     return `<tr data-tx="${esc(t.id)}"><td>${dlabel(t.date)}</td><td>${c}</td><td>${a}</td><td>${esc(names[t.by]||'—')}</td><td>${t.via==='mono'?'<span class="tag">mono</span>':t.via==='voice'?'<span class="tag">голос</span>':t.via==='receipt'?'<span class="tag">чек</span>':''}${esc(t.note)}</td><td class="num ${cls}">${sign}${cm(t.amount,tCur(t))}${t.type==='transfer'&&t.toAmount&&curOf(t.toAccountId)!==tCur(t)?' → '+cm(t.toAmount,curOf(t.toAccountId)):''}${tCur(t)!=='UAH'&&t.type!=='transfer'?`<small>≈ ${money(tUAH(t))}</small>`:''}</td><td class="num">${canWrite?`<button class="x" data-del="${esc(t.id)}" aria-label="Удалить">Удалить</button>`:''}</td></tr>`}).join('');
   $('#txEmpty').hidden=list.length>0;
@@ -539,21 +542,33 @@ function sRun(){const q=$('#sQ').value.trim().toLowerCase().replace(/ё/g,'е'),
   const re=terms.length?new RegExp('('+terms.map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','gi'):null,hl=x=>{const h=esc(x);return re?h.replace(re,'<mark>$1</mark>'):h};
   $('#sRes').innerHTML=hits.slice(0,150).map(t=>{const c=cat(t.categoryId),a=acc(t.accountId),tr=t.type==='transfer';
     const title=tr?'Перевод':(c?c.name:'Без категории'),meta=[dlabel(t.date)+' '+t.date.slice(0,4),tr?`${a?.name||'?'} → ${acc(t.toAccountId)?.name||'?'}`:a?.name,names[t.by]||t.by,t.note].filter(Boolean).join(' · ');
-    return `<button type="button" class="sr" data-go="${esc(t.id)}"><span class="ic">${tr?'🔁':catIcon(c)}</span><span><span class="tt">${hl(title)}</span><span class="mt">${hl(meta)}</span></span><span class="am ${t.type==='income'?'inc':t.type==='expense'?'exp':''}">${t.type==='income'?'+':t.type==='expense'?'−':''}${cm(t.amount,tCur(t))}</span></button>`}).join('')}
+    return `<button type="button" class="sr" data-go="${esc(t.id)}"><span class="ic">${tr?'⇄':catIcon(c)}</span><span><span class="tt">${hl(title)}</span><span class="mt">${hl(meta)}</span></span><span class="am ${t.type==='income'?'inc':t.type==='expense'?'exp':''}">${t.type==='income'?'+':t.type==='expense'?'−':''}${cm(t.amount,tCur(t))}</span></button>`}).join('')}
 function sOpen(){fillSel('#sAcc',A,'Все счета');$('#sSheet').hidden=false;sRun();setTimeout(()=>$('#sQ').focus(),30)}
 function sClose(){$('#sSheet').hidden=true}
 function sGo(id){const t=T.find(x=>x.id===id);if(!t)return;sClose();month=t.date.slice(0,7);['#flWho','#flAcc','#flType'].forEach(x=>$(x).value='');
   if(location.hash!=='#operacii')location.hash='#operacii';render();setTimeout(()=>{const r=document.querySelector(`#txT tr[data-tx="${CSS.escape(id)}"]`);if(r){r.scrollIntoView({block:'center',behavior:'smooth'});r.classList.add('flash');setTimeout(()=>r.classList.remove('flash'),2500)}},120)}
 let qKind='expense',qCat='',toastT;
 function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,3200)}
-function qOpen(k){if(!db||!canWrite){toast('Нет доступа к записи');return}qKind=k;const l=C.filter(c=>c.kind===k);let last='';try{last=localStorage.getItem('fb_q_'+k)||''}catch(e){}
-  qCat=l.some(c=>c.id===last)?last:(l[0]||{}).id||'';$('#qTitle').textContent=k==='income'?'Новый доход':'Новый расход';$('#qBox').className='box qbox '+(k==='income'?'inc':'exp');
-  $('#qSave').textContent=k==='income'?'Сохранить доход':'Сохранить расход';$('#qSave').className='go'+(k==='income'?'':' o');
+function qOpen(k){if(!db||!canWrite){toast('Нет доступа к записи');return}qKind=k;const tr=k==='transfer';$('#qCats').hidden=tr;$('#qTrW').hidden=!tr;$('#qAccW').hidden=tr;$('#qHint').textContent='';const l=C.filter(c=>c.kind===k);let last='';try{last=localStorage.getItem('fb_q_'+k)||''}catch(e){}
+  qCat=l.some(c=>c.id===last)?last:(l[0]||{}).id||'';$('#qTitle').textContent=tr?'Перевод между счетами':k==='income'?'Новый доход':'Новый расход';$('#qBox').className='box qbox '+(tr?'trf':k==='income'?'inc':'exp');
+  $('#qSave').textContent=tr?'Перевести':k==='income'?'Сохранить доход':'Сохранить расход';$('#qSave').className='go'+(k==='expense'?' o':'');
   fillSel('#qAcc',A);let la='';try{la=localStorage.getItem('fb_vacc')||''}catch(e){}if(acc(la))$('#qAcc').value=la;
-  $('#qAmt').value='';$('#qNote').value='';$('#qDate').value=today();$('#qMsg').textContent='';qCats();qCurL();$('#qSheet').hidden=false;setTimeout(()=>$('#qAmt').focus(),40)}
+  $('#qAmt').value='';$('#qNote').value='';$('#qDate').value=today();$('#qMsg').textContent='';$('#qToAmt').value='';delete $('#qToAmt').dataset.touched;
+  if(tr){fillSel('#qFrom',A);fillSel('#qTo',A);if(acc(la))$('#qFrom').value=la;const o=A.find(a=>a.id!==$('#qFrom').value);if(o)$('#qTo').value=o.id}
+  qCats();qCurL();$('#qSheet').hidden=false;setTimeout(()=>$('#qAmt').focus(),40)}
 function qCats(){$('#qCats').innerHTML=C.filter(c=>c.kind===qKind).map(c=>`<button type="button" class="qc ${c.id===qCat?'on':''}" data-qc="${esc(c.id)}" role="option" aria-selected="${c.id===qCat}"><i>${catIcon(c)}</i>${esc(c.name)}</button>`).join('')||'<p class="mute">Нет категорий — добавьте их в разделе «Категории».</p>'}
-function qCurL(){$('#qCur').textContent=CURS[curOf($('#qAcc').value)]}
+function qCurL(){if(qKind!=='transfer'){$('#qCur').textContent=CURS[curOf($('#qAcc').value)];$('#qToAmtW').hidden=true;return}
+  const f=acc($('#qFrom').value),t=acc($('#qTo').value),amt=parseAmt($('#qAmt').value)||0,diff=!!(f&&t&&f.currency!==t.currency),ta=$('#qToAmt');$('#qCur').textContent=CURS[f?.currency||'UAH'];$('#qToAmtW').hidden=!diff;
+  if(diff){$('#qToAmtL').textContent='Зачислено, '+CURS[t.currency];if(!ta.dataset.touched)ta.value=amt?conv(amt,f.currency,t.currency):''}
+  if(!f||!t){$('#qHint').textContent=A.length<2?'Для перевода нужно хотя бы два счёта.':'';return}if(f.id===t.id){$('#qHint').textContent='Выберите два разных счёта.';return}
+  const td=today(),bf=accBal(f,td),bt=accBal(t,td),got=diff?(parseAmt(ta.value)||0):amt;
+  $('#qHint').innerHTML=`${accIcon(f)} ${esc(f.name)}: ${cm(bf,f.currency)} → <b>${cm(bf-amt,f.currency)}</b><br>${accIcon(t)} ${esc(t.name)}: ${cm(bt,t.currency)} → <b>${cm(bt+got,t.currency)}</b>`}
 async function qSave(){const amt=parseAmt($('#qAmt').value);if(!(amt>0)){msg('#qMsg','Введите сумму',1);$('#qAmt').focus();return}
+  if(qKind==='transfer'){const from=$('#qFrom').value,to=$('#qTo').value;if(!from||!to||from===to)return msg('#qMsg','Выберите два разных счёта',1);
+    const o={type:'transfer',amount:amt,accountId:from,toAccountId:to,date:$('#qDate').value||today(),note:$('#qNote').value.trim().slice(0,120),currency:curOf(from),by:me||'',createdAt:Date.now()};
+    if(curOf(from)!==curOf(to)){o.toAmount=parseAmt($('#qToAmt').value);if(!(o.toAmount>0))return msg('#qMsg','Укажите, сколько зачислено',1)}
+    $('#qSave').disabled=true;try{await db.collection('tx').add(o);try{localStorage.setItem('fb_vacc',from)}catch(e){}$('#qSheet').hidden=true;toast(`⇄ Перевод ${cm(amt,curOf(from))}: ${acc(from)?.name} → ${acc(to)?.name}`)}
+    catch(e){msg('#qMsg','Не удалось сохранить, попробуйте ещё раз',1)}finally{$('#qSave').disabled=false}return}
   const accountId=$('#qAcc').value;if(!accountId)return msg('#qMsg','Сначала добавьте счёт в разделе «Счета»',1);if(!qCat)return msg('#qMsg','Выберите категорию',1);
   $('#qSave').disabled=true;try{await db.collection('tx').add({type:qKind,amount:amt,accountId,categoryId:qCat,date:$('#qDate').value||today(),note:$('#qNote').value.trim().slice(0,120),currency:curOf(accountId),by:me||'',createdAt:Date.now()});
     try{localStorage.setItem('fb_q_'+qKind,qCat);localStorage.setItem('fb_vacc',accountId)}catch(e){}
@@ -656,7 +671,9 @@ $('#prev').addEventListener('click',()=>{month=shiftM(month,-1);render()});
 $('#next').addEventListener('click',()=>{month=shiftM(month,1);render()});
 $('#qInc').addEventListener('click',()=>qOpen('income'));$('#qExp').addEventListener('click',()=>qOpen('expense'));
 $('#qClose').addEventListener('click',()=>$('#qSheet').hidden=true);$('#qSheet').addEventListener('click',e=>{if(e.target.id==='qSheet')$('#qSheet').hidden=true;const b=e.target.closest('[data-qc]');if(b){qCat=b.dataset.qc;qCats()}});
-$('#qAcc').addEventListener('change',qCurL);$('#qSave').addEventListener('click',qSave);
+$('#qAcc').addEventListener('change',qCurL);['#qFrom','#qTo'].forEach(x=>$(x).addEventListener('change',()=>{delete $('#qToAmt').dataset.touched;qCurL()}));$('#qAmt').addEventListener('input',qCurL);
+$('#qToAmt').addEventListener('input',e=>{e.target.dataset.touched=e.target.value?1:'';qCurL()});$('#qSwap').addEventListener('click',()=>{const a=$('#qFrom').value;$('#qFrom').value=$('#qTo').value;$('#qTo').value=a;delete $('#qToAmt').dataset.touched;qCurL()});
+$('#qTrf').addEventListener('click',()=>qOpen('transfer'));$('#qSave').addEventListener('click',qSave);
 ['#qAmt','#qNote'].forEach(x=>$(x).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();qSave()}}));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#qSheet').hidden)$('#qSheet').hidden=true});
 $('#sOpen').addEventListener('click',sOpen);$('#sClose').addEventListener('click',sClose);$('#sSheet').addEventListener('click',e=>{if(e.target.id==='sSheet')sClose();const b=e.target.closest('[data-go]');if(b)sGo(b.dataset.go)});
