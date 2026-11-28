@@ -159,6 +159,24 @@ const server = http.createServer(async (req, res) => {
       }
     }
     if (!COLS.includes(col)) return send(res, 404, { error: 'not found' });
+    if (req.method === 'PATCH' && (col === 'accounts' || col === 'categories') && id) {
+      const b = await readBody(req);
+      const cur = await store.get(col, id);
+      if (!cur) return send(res, 404, { error: 'Не найдено' });
+      if (b.name !== undefined) cur.name = str(b.name, 40).trim() || cur.name;
+      if (b.order !== undefined) cur.order = num(b.order);
+      if (col === 'accounts') {
+        if (b.type !== undefined) cur.type = b.type === 'cash' ? 'cash' : 'card';
+        if (b.initial !== undefined) cur.initial = num(b.initial);
+        if (b.currency !== undefined && CURS.includes(b.currency) && b.currency !== cur.currency) {
+          const all = await store.all();
+          if (all.tx.some(t => t.accountId === id || t.toAccountId === id)) return send(res, 409, { error: 'Нельзя сменить валюту: по счёту есть операции' });
+          cur.currency = b.currency;
+        }
+      }
+      await store.put(col, id, cur);
+      return send(res, 200, { id, ...cur });
+    }
     if (req.method === 'PATCH' && col === 'tx' && id) {
       const b = await readBody(req);
       const tx = await store.get('tx', id);
