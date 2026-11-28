@@ -7,7 +7,7 @@ const crypto = require('crypto');
 
 const PORT = process.env.PORT || 3000;
 const PASSWORD = process.env.FAMILY_PASSWORD || '';
-const COLS = ['accounts', 'categories', 'tx', 'plans', 'settings'];
+const COLS = ['accounts', 'categories', 'tx', 'plans', 'settings', 'rules'];
 const CURS = ['UAH', 'EUR', 'USD', 'PLN'];
 const INDEX = fs.readFileSync(path.join(__dirname, 'public', 'index.html'));
 const STATIC = {
@@ -103,6 +103,10 @@ function clean(col, b) {
   if (col === 'plans') {
     if (!/^\d{4}-\d\d$/.test(b.month) || !b.categoryId) return null;
     return { month: b.month, categoryId: str(b.categoryId, 64), amount: Math.abs(num(b.amount)) };
+  }
+  if (col === 'rules') {
+    if (!b.merchant || !b.categoryId) return null;
+    return { merchant: str(b.merchant, 80), categoryId: str(b.categoryId, 64) };
   }
   if (col === 'settings') {
     const r = { UAH: 1, source: str(b.source, 20), date: str(b.date, 20), updatedAt: num(b.updatedAt) || Date.now() };
@@ -232,7 +236,7 @@ const server = http.createServer(async (req, res) => {
       await store.put(col, newId, d);
       return send(res, 201, { id: newId, ...d });
     }
-    if (req.method === 'PUT' && id && (col === 'plans' || col === 'settings')) {
+    if (req.method === 'PUT' && id && (col === 'plans' || col === 'settings' || col === 'rules')) {
       if (!/^[\w.:@+~-]{1,120}$/.test(id) || (col === 'settings' && id !== 'rates')) return send(res, 400, { error: 'Неверный id' });
       const d = clean(col, await readBody(req));
       if (!d) return send(res, 400, { error: 'Неверные данные' });

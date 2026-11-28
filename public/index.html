@@ -130,6 +130,10 @@ tfoot td{font-weight:800;border-top:2px solid var(--line)}td.num small{display:b
 .imap{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.imap label{margin-top:4px}
 .isum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}.isum div{background:var(--soft);border-radius:14px;padding:10px 14px}.isum b{display:block;font-size:20px;font-weight:800}
 #iStep2>.box,#iStep2>.grid2{margin-top:16px}
+.rimg{display:block;max-width:100%;max-height:220px;margin:6px auto;border-radius:14px;box-shadow:var(--shadow)}
+.rbar{height:8px;background:var(--soft);border-radius:4px;overflow:hidden;margin:10px 0 4px}.rbar i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+.rsrc{font-size:12px;color:var(--mute);margin:4px 0 0}.photo{display:grid;place-items:center;gap:4px;text-align:center;cursor:pointer;margin-top:12px}.photo input{position:absolute;opacity:0;width:1px;height:1px}
+details.rtxt summary{cursor:pointer;color:var(--mute);font-size:13px;margin-top:10px}details.rtxt pre{white-space:pre-wrap;font-size:12px;max-height:180px;overflow:auto;background:var(--soft);padding:10px;border-radius:10px}
 .rates{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}.rbtn{display:flex;gap:8px;flex-wrap:wrap}.rbtn .go{width:auto;flex:1}.rbtn #rNbu{margin-top:18px;min-height:52px;border-radius:16px}
 @media(max-width:600px){.pie{grid-template-columns:minmax(0,1fr)}.pie svg{max-width:200px}.cl li{grid-template-columns:12px minmax(0,1fr) auto auto auto}.cl li small{display:none}.pin{width:5em;padding:0 6px}.box{padding:16px}.plan table{font-size:13px}.box th,.box td{padding-inline:4px}.row{grid-template-columns:minmax(0,1fr)}.bars .r{grid-template-columns:minmax(0,7em) minmax(0,1fr) auto}.month b{min-width:7em}
 table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding:10px 12px;border-top:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute);font-weight:600}.stack td:empty{display:none}}
@@ -193,6 +197,12 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding:10
     <p class="hint" id="tHint"></p>
     <button class="go" id="tGo" type="button">Перевести</button>
     <p class="msg" id="tMsg"></p>
+  </div>
+  <div class="box">
+    <h2>Кассовый чек</h2>
+    <p class="mute">Сфотографируйте чек — приложение найдёт продавца, дату и сумму и само выберет категорию.</p>
+    <label class="go photo" style="display:flex;align-items:center;justify-content:center"><input type="file" id="rFile" accept="image/*" capture="environment">Сфотографировать чек</label>
+    <label class="btn" style="margin-top:10px;justify-content:center;cursor:pointer;width:100%"><input type="file" id="rFile2" accept="image/*" style="position:absolute;opacity:0;width:1px;height:1px">Выбрать фото из галереи</label>
   </div>
 </section>
 
@@ -300,6 +310,21 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding:10
   <label class="chk"><input type="checkbox" id="vAuto"> Сохранять сразу, без подтверждения</label>
   <p class="msg" id="vMsg"></p>
 </div></div>
+<div id="rSheet" class="ov" hidden><div class="box vbox" role="dialog" aria-modal="true" aria-labelledby="rTitle">
+  <div class="ph" style="margin-bottom:4px"><h2 id="rTitle">Чек</h2><button type="button" id="rClose" class="x">Закрыть</button></div>
+  <img id="rImg" class="rimg" alt="Фото чека">
+  <div id="rProg"><div class="rbar"><i id="rBar"></i></div><p class="vstat" id="rStat">Готовлю фото…</p></div>
+  <div id="rForm" hidden>
+    <label>Продавец<input id="rMerch" maxlength="80"></label>
+    <div class="row"><label><span id="rAmtL">Сумма</span><input id="rAmt" inputmode="decimal"></label><label>Дата<input type="date" id="rDate"></label></div>
+    <div class="row"><label>Категория<select id="rCat"></select></label><label>Счёт<select id="rAcc"></select></label></div>
+    <p class="rsrc" id="rSrc"></p>
+    <label class="chk"><input type="checkbox" id="rLearn" checked> Запомнить категорию для этого продавца</label>
+    <button class="go" id="rcSave" type="button">Сохранить расход</button>
+    <details class="rtxt"><summary>Распознанный текст чека</summary><pre id="rText"></pre></details>
+  </div>
+  <p class="msg" id="rcMsg"></p>
+</div></div>
 <div id="login" class="ov" hidden><form id="lForm" class="box" autocomplete="on"><h2>Вход в семейный бюджет</h2><label>Ваше имя<input id="lName" maxlength="40" required placeholder="Например, Игорь" autocomplete="nickname"></label><label>Семейный пароль<input id="lPass" type="password" required autocomplete="current-password"></label><button class="go">Войти</button><p class="msg err" id="lErr"></p></form></div>
 <script>
 {
@@ -383,7 +408,7 @@ function render(){
   if(!document.activeElement?.classList?.contains('tcat'))$('#txT tbody').innerHTML=list.map(t=>{const sign=t.type==='income'?'+':t.type==='expense'?'−':'';const cls=t.type==='income'?'inc':t.type==='expense'?'exp':'';
     const c=t.type==='transfer'?'Перевод':canWrite&&db?`<select class="tcat" data-id="${esc(t.id)}" aria-label="Категория">${t.categoryId&&cat(t.categoryId)?'':'<option value="">Без категории</option>'}${C.filter(x=>x.kind===t.type).map(x=>`<option value="${esc(x.id)}" ${x.id===t.categoryId?'selected':''}>${esc(x.name)}</option>`).join('')}</select>`:esc(cat(t.categoryId)?.name||'Без категории');
     const a=t.type==='transfer'?esc(acc(t.accountId)?.name||'?')+' → '+esc(acc(t.toAccountId)?.name||'?'):esc(acc(t.accountId)?.name||'Удалённый счёт');
-    return `<tr><td>${dlabel(t.date)}</td><td>${c}</td><td>${a}</td><td>${esc(names[t.by]||'—')}</td><td>${t.via==='mono'?'<span class="tag">mono</span>':t.via==='voice'?'<span class="tag">голос</span>':''}${esc(t.note)}</td><td class="num ${cls}">${sign}${cm(t.amount,tCur(t))}${t.type==='transfer'&&t.toAmount&&curOf(t.toAccountId)!==tCur(t)?' → '+cm(t.toAmount,curOf(t.toAccountId)):''}${tCur(t)!=='UAH'&&t.type!=='transfer'?`<small>≈ ${money(tUAH(t))}</small>`:''}</td><td class="num">${canWrite?`<button class="x" data-del="${esc(t.id)}" aria-label="Удалить">Удалить</button>`:''}</td></tr>`}).join('');
+    return `<tr><td>${dlabel(t.date)}</td><td>${c}</td><td>${a}</td><td>${esc(names[t.by]||'—')}</td><td>${t.via==='mono'?'<span class="tag">mono</span>':t.via==='voice'?'<span class="tag">голос</span>':t.via==='receipt'?'<span class="tag">чек</span>':''}${esc(t.note)}</td><td class="num ${cls}">${sign}${cm(t.amount,tCur(t))}${t.type==='transfer'&&t.toAmount&&curOf(t.toAccountId)!==tCur(t)?' → '+cm(t.toAmount,curOf(t.toAccountId)):''}${tCur(t)!=='UAH'&&t.type!=='transfer'?`<small>≈ ${money(tUAH(t))}</small>`:''}</td><td class="num">${canWrite?`<button class="x" data-del="${esc(t.id)}" aria-label="Удалить">Удалить</button>`:''}</td></tr>`}).join('');
   $('#txEmpty').hidden=list.length>0;
   // day table
   const shown=days.slice(0,end).reverse();
@@ -434,7 +459,7 @@ function renderCatEd(){if(busy('.cl'))return;const w=canWrite&&db?'':'disabled';
   for(const[k,id]of[['expense','#catEdE'],['income','#catEdI']]){const l=C.filter(c=>c.kind===k);
     $(id).innerHTML=l.map((c,i)=>{const n=T.filter(t=>t.categoryId===c.id).length;
       return `<li><i style="background:${catColor(c)}"></i><input data-cat="${esc(c.id)}" maxlength="40" value="${esc(c.name)}" aria-label="Название категории" ${w}><small>${n} опер.</small><button class="mv" type="button" data-mv="-1" data-id="${esc(c.id)}" aria-label="Выше" ${i===0||w?'disabled':''}>▲</button><button class="mv" type="button" data-mv="1" data-id="${esc(c.id)}" aria-label="Ниже" ${i===l.length-1||w?'disabled':''}>▼</button>${w?'':`<button class="x" type="button" data-dcat="${esc(c.id)}" ${n?'disabled title="Есть операции"':''}>Удалить</button>`}</li>`}).join('')||'<li class="empty">Категорий нет</li>'}}
-function showTab(){const h=location.hash.slice(1),t=TABS.includes(h)?h:'obzor';
+function showTab(){const h=location.hash.slice(1),t=TABS.includes(h)?h:h==='chek'?'operacii':'obzor';if(h==='chek')setTimeout(()=>$('#rFile').closest('.box').scrollIntoView({block:'center'}),50);
   document.querySelectorAll('[data-tab]').forEach(e=>e.hidden=e.dataset.tab!==t);
   document.querySelectorAll('.nav a').forEach(a=>{const on=a.getAttribute('href')==='#'+t;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   $('.month').style.display=['scheta','kategorii','import','nastroyki'].includes(t)?'none':'';requestAnimationFrame(drawAll)}
@@ -574,6 +599,7 @@ function start(){if(started)return;started=true;db=fdb;user=fuser;me=API.name;
   sub('categories',normCat,v=>C=v.sort((a,b)=>a.order-b.order||a.name.localeCompare(b.name)),'c');
   sub('tx',normTx,v=>T=v,'t');
   sub('plans',normPlan,v=>P=v,'p');
+  if(typeof normRule==='function')sub('rules',normRule,v=>RU=v,'r');
   db.collection('settings').onSnapshot(sn=>applyRates(sn.docs),()=>{});
   poll().then(()=>{if(location.hash==='#zapis')vOpen(true)});monoStatus();setInterval(()=>{if(!document.hidden)poll()},5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()})}
 $('#lForm').addEventListener('submit',async e=>{e.preventDefault();API.name=$('#lName').value.trim();API.key=$('#lPass').value;$('#lErr').textContent='Проверяю…';
@@ -586,7 +612,7 @@ const VSYN={expense:[[/продукт|супермаркет|магазин|ат
   [/такси|таксі|бензин|заправ|топлив|пальне|метро|автобус|проезд|проїзд|uber|убер|bolt|болт|парков|маршрутк|поезд|потяг|автомой|шиномонт/,'транспорт'],[/коммунал|комунал|\sсвет|світл|\sгаз\s|\sвод[аиу]\s|квартплат|электр|електр|опален|отоплен/,'коммунал'],
   [/телефон|интернет|інтернет|связь|зв.язок|мобильн|мобільн|киевстар|київстар|lifecell|водафон|vodafone/,'связ'],[/аптек|лекарств|ліки|врач|лікар|больниц|лікарн|стомат|анализ|аналіз|клиник|клінік/,'здоров'],
   [/одежд|одяг|обув|взутт|куртк|джинс|кросівк|кроссовк|футболк/,'одежд'],[/ребен|дет[иья]|дитин|діт|садик|школ|игрушк|іграшк|памперс|подгузн/,'дет'],[/ремонт|мебел|меблі|бытов|побутов|посуд|хозтовар|господар|\sдом\s/,'дом'],
-  [/кино|кіно|театр|развлеч|розваг|концерт|\sигр|\sігр|netflix|нетфликс|youtube|ютуб|подписк|підписк/,'развлеч'],[/подар/,'подар'],[/спорт|фитнес|фітнес|тренаж|басейн|бассейн/,'спорт']],
+  [/кино|кіно|театр|развлеч|розваг|концерт|\sигр|\sігр|netflix|нетфликс|youtube|ютуб|подписк|підписк/,'развлеч'],[/подар|квіт|цвет|букет|флорист/,'подар'],[/спорт|фитнес|фітнес|тренаж|басейн|бассейн/,'спорт']],
  income:[[/зарплат|аванс|заробітн/,'зарплат'],[/подработ|підробіт|фриланс|фріланс|халтур|шабашк/,'подработ'],[/кэшб|кешб|процент|відсот|депозит/,'кэшб'],[/подар/,'подар']]};
 const stem=w=>w.length>5?w.slice(0,w.length>7?6:5):w;
 function vCat(kind,txt){const l=C.filter(c=>c.kind===kind);
@@ -757,6 +783,84 @@ $('#iMap').addEventListener('change',e=>{const k=e.target.dataset.im;if(!k)retur
 $('#iAllExp').addEventListener('change',()=>{IM.catSel={};imRefresh()});
 document.addEventListener('change',e=>{const c=e.target.dataset.icat,a=e.target.dataset.iacc;if(c!==undefined){IM.catSel[c]=e.target.value;imSummary()}else if(a!==undefined){IM.accSel[a]=e.target.value;imSummary()}});
 $('#iGo').addEventListener('click',imRun);
+
+// ---------- кассовый чек ----------
+const BRANDS=[['атб|atb','АТБ','продукт'],['сільпо|сильпо|silpo','Сільпо','продукт'],['novus|новус','Novus','продукт'],['фора|fora','Фора','продукт'],['варус|varus','Варус','продукт'],['ашан|auchan','Ашан','продукт'],['metro|метро кеш','Metro','продукт'],
+  ['велмарт|velmart','Велмарт','продукт'],['таврія|таврия','Таврія В','продукт'],['наш край','Наш Край','продукт'],['рукавичка','Рукавичка','продукт'],['копійочка','Копійочка','продукт'],['еко ?маркет|eko ?market','ЕКО маркет','продукт'],['лоток|близенько','Близенько','продукт'],['фуршет','Фуршет','продукт'],['spar|спар','SPAR','продукт'],['thrash|траш','Траш','продукт'],['ватсонс|watsons','Watsons','дом'],['eva\\b|єва','EVA','дом'],
+  ['wog','WOG','транспорт'],['okko|окко','OKKO','транспорт'],['socar|сокар','SOCAR','транспорт'],['upg','UPG','транспорт'],['shell','Shell','транспорт'],['брсм','БРСМ','транспорт'],['укрнафта','Укрнафта','транспорт'],['авіас|авиас','Авіас','транспорт'],['klo|кло','KLO','транспорт'],['укрзалізниц|укрзализныц','Укрзалізниця','транспорт'],
+  ['анц|anc','Аптека АНЦ','здоров'],['подорожник','Подорожник','здоров'],['бажаємо здоров','Бажаємо здоров\'я','здоров'],['доброго дня','Аптека Доброго Дня','здоров'],['аптека 9-1-1|9-1-1','Аптека 9-1-1','здоров'],['аптека','Аптека','здоров'],['фармац|pharm|ліки','Аптека','здоров'],['сінево|синэво|synevo|діла|дила','Лабораторія','здоров'],
+  ['епіцентр|эпицентр|epicentr','Епіцентр','дом'],['нова лінія|новая линия','Нова Лінія','дом'],['leroy|леруа','Leroy Merlin','дом'],['jysk|юск','JYSK','дом'],['ikea|ікеа|икеа','IKEA','дом'],['comfy|комфі','Comfy','дом'],['фокстрот|foxtrot','Фокстрот','дом'],['rozetka|розетка','Rozetka','дом'],['алло|allo','Алло','дом'],['цитрус|citrus','Цитрус','дом'],['будинок посуду','Будинок посуду','дом'],
+  ['mcdonald|макдональд|макдонал','McDonald\'s','кафе'],['kfc|кфс','KFC','кафе'],['пузата хата','Пузата Хата','кафе'],['круасан|croissant','Львівські круасани','кафе'],['aroma ?kava|арома кава','Aroma Kava','кафе'],['starbucks','Starbucks','кафе'],['glovo|глово','Glovo','кафе'],['domino|доміно','Domino\'s','кафе'],['сушія|суші|sushi','Суші','кафе'],['ресторан|кафе|кав.ярн|кофейн|піцер|пиццер|бар','Кафе','кафе'],
+  ['zara','Zara','одежд'],['h&m|h & m','H&M','одежд'],['reserved','Reserved','одежд'],['lc waikiki','LC Waikiki','одежд'],['sinsay','Sinsay','одежд'],['intertop|інтертоп','Intertop','одежд'],['colin.?s','Colin\'s','одежд'],['answear','Answear','одежд'],
+  ['антошка|antoshka','Антошка','дет'],['будинок іграшок|будинок играшок','Будинок іграшок','дет'],['дитячий світ|детский мир','Дитячий світ','дет'],
+  ['multiplex|мультиплекс','Multiplex','развлеч'],['планета кіно|планета кино','Планета Кіно','развлеч'],['кінотеатр|кинотеатр','Кінотеатр','развлеч'],['київстар|kyivstar','Київстар','связ'],['vodafone|водафон','Vodafone','связ'],['lifecell|лайфсел','lifecell','связ']];
+const BRX=BRANDS.map(([p,name,key])=>[new RegExp('(?:^|[^a-zа-яіїєґ0-9])(?:'+p+')','i'),name,key]);
+function catByKey(kind,key){const l=C.filter(c=>c.kind===kind);return l.find(x=>x.name.toLowerCase().startsWith(key))||l.find(x=>new RegExp('(^|[\\s-])'+key).test(x.name.toLowerCase()))||null}
+const mHash=s=>{let h=5381;for(const ch of s.toLowerCase().replace(/[^a-zа-яіїєґ0-9]/g,''))h=((h<<5)+h+ch.charCodeAt(0))>>>0;return 'm'+h.toString(36)};
+let RU=[];const normRule=d=>{const o=d.data()||{};return{id:d.id,merchant:String(o.merchant||''),categoryId:String(o.categoryId||'')}};
+function rParse(text){const raw=text.replace(/\r/g,''),low=' '+raw.toLowerCase().replace(/ё/g,'е')+' ',lines=raw.split('\n').map(x=>x.trim()).filter(Boolean),o={src:[]};
+  // продавец: сначала шапка чека, потом весь текст (только сети, не общие слова)
+  const head=' '+lines.slice(0,6).join('\n').toLowerCase()+' ',GEN=new Set(['Кафе','Аптека','Суші','Львівські круасани','Лабораторія']);
+  let br=BRX.find(([re,name])=>!GEN.has(name)&&re.test(head))||BRX.find(([re,name])=>!GEN.has(name)&&re.test(low));
+  if(br){o.merchant=br[1];o.key=br[2];o.src.push('продавец по названию сети')}
+  else{const g=BRX.find(([re])=>re.test(head));if(g)o.key=g[2];
+    const hl=lines.slice(0,6),q=hl.join('\n').match(/["«“]([^"»”\n]{2,60})["»”]/);
+    if(q)o.merchant=q[1].trim();else{const l=hl.find(x=>/(^|\s)(тов|тзов|пп|ооо|прат|пат|ат)(\s|["«])/i.test(x))||hl.find(x=>/(^|\s)фоп(\s|$)/i.test(x));
+      o.merchant=(l?l.replace(/^.*?(тов|тзов|пп|фоп|ооо|прат|пат|ат)\s*/i,''):(lines.find(x=>(x.match(/[a-zа-яіїєґ]/gi)||[]).length>=4)||'')).replace(/["«»“”]/g,'').trim()}
+    o.merchant=(o.merchant||'').slice(0,80);if(o.merchant)o.src.push('продавец из шапки чека')}
+  // дата: последняя корректная, не из будущего
+  const td=today();let dates=[];for(const m of raw.matchAll(/(\d{2})[.\/-](\d{2})[.\/-](\d{4}|\d{2})(?!\d)/g)){let y=+m[3];if(y<100)y+=2000;const d=`${y}-${m[2]}-${m[1]}`;if(+m[2]>=1&&+m[2]<=12&&+m[1]>=1&&+m[1]<=31&&d<=td&&y>2015)dates.push(d)}
+  for(const m of raw.matchAll(/(20\d{2})[.\/-](\d{2})[.\/-](\d{2})/g)){const d=`${m[1]}-${m[2]}-${m[3]}`;if(d<=td)dates.push(d)}
+  o.date=dates.at(-1)||'';if(o.date)o.src.push('дата из чека');
+  // сумма
+  const num=x=>parseFloat(x.replace(/\s/g,'').replace(',','.')),NUM=/(\d{1,6}(?:\s\d{3})*[.,]\s?\d{2})(?!\d)/g;
+  const strong=/(^|[^а-яa-zіїєґ])(сума|сумма|всього|всего|итого|разом|до\s*сплати|к\s*оплате|total)/i,pay=/(безготів|безнал|картк|карта|готівк|наличн|оплачено|оплата)/i,bad=/(пдв|ндс|vat|решта|сдача|знижк|скидк|акциз|бонус|залишок|податок)/i;
+  let amt=0;const pick=re=>{let v=0;for(const l of lines)if(re.test(l)&&!bad.test(l)){const ns=[...l.matchAll(NUM)].map(m=>num(m[1].replace(/\s(?=\d{2}$)/,'')));if(ns.length)v=Math.max(...ns)}return v};
+  amt=pick(strong)||pick(pay);if(!amt){const all=[...raw.matchAll(NUM)].map(m=>num(m[1]));if(all.length)amt=Math.max(...all.filter(x=>x<1e6))}
+  o.amount=Math.round((amt||0)*100)/100;if(o.amount)o.src.push('сумма из чека');
+  o.text=low;return o}
+function rQR(q){try{const u=new URL(q);const d=u.searchParams.get('date'),sm=u.searchParams.get('sm');const r={};if(d&&/^\d{8}$/.test(d))r.date=`${d.slice(0,4)}-${d.slice(4,6)}-${d.slice(6,8)}`;if(sm&&+sm>0)r.amount=+sm;r.fn=u.searchParams.get('fn')||'';return r}catch(e){return {}}}
+function rCategory(o){const rule=RU.find(r=>r.id===mHash(o.merchant||''));const l=C.filter(c=>c.kind==='expense');
+  if(rule&&cat(rule.categoryId))return [rule.categoryId,'категория запомнена для этого продавца'];
+  if(o.key){const c=catByKey('expense',o.key);if(c)return [c.id,'категория по продавцу']}
+  if(o.merchant){const mm=' '+o.merchant.toLowerCase()+' ';for(const[re,key]of VSYN.expense)if(re.test(mm)){const c=catByKey('expense',key);if(c)return [c.id,'категория по названию продавца']}}
+  for(const[re,key]of VSYN.expense)if(re.test(o.text||'')){const c=catByKey('expense',key);if(c)return [c.id,'категория по словам в чеке']}
+  return [(l.find(x=>/^проч/i.test(x.name))||l[0]||{}).id||'','категорию не удалось определить — выберите вручную']}
+function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('Не удалось загрузить '+src.split('/')[4]));document.head.appendChild(s)})}
+async function prepImage(file){const img=await createImageBitmap(file);const k=Math.min(1,1800/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+  const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,c.width,c.height);const d=x.getImageData(0,0,c.width,c.height),p=d.data;
+  for(let i=0;i<p.length;i+=4){let g=.299*p[i]+.587*p[i+1]+.114*p[i+2];g=Math.max(0,Math.min(255,(g-128)*1.45+140));p[i]=p[i+1]=p[i+2]=g}x.putImageData(d,0,0);return {c,data:d}}
+async function readQR(c,data){try{if('BarcodeDetector' in window){const bd=new BarcodeDetector({formats:['qr_code']});const r=await bd.detect(c);if(r[0])return r[0].rawValue}}catch(e){}
+  try{if(!window.jsQR)await loadScript('https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js');const r=window.jsQR(data.data,data.width,data.height);if(r)return r.data}catch(e){}return ''}
+let ocrWorker=null;
+async function ocr(c,onp){if(!window.Tesseract)await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');
+  if(!ocrWorker)ocrWorker=await Tesseract.createWorker(['ukr','eng'],1,{logger:m=>{if(m.status==='recognizing text')onp(.35+m.progress*.65,'Распознаю текст чека…');else if(/load|initializ/.test(m.status))onp(.1+(m.progress||0)*.25,'Загружаю распознавание (первый раз — около минуты)…')}});
+  const r=await ocrWorker.recognize(c);return r.data.text||''}
+function rProg(p,t){$('#rBar').style.width=Math.round(p*100)+'%';if(t)$('#rStat').textContent=t}
+async function rOpen(file){if(!file)return;$('#rSheet').hidden=false;$('#rForm').hidden=true;$('#rProg').hidden=false;$('#rcMsg').textContent='';rProg(.03,'Готовлю фото…');
+  try{$('#rImg').src=URL.createObjectURL(file);const{c,data}=await prepImage(file);rProg(.08,'Ищу QR-код…');const q=await readQR(c,data),qr=q?rQR(q):{};
+    let text='';try{text=await ocr(c,rProg)}catch(e){$('#rcMsg').className='msg err';$('#rcMsg').textContent='Текст не распознан ('+(e.message||e)+') — заполните поля вручную'}
+    const o=rParse(text);if(qr.date){o.date=qr.date;o.src.unshift('дата из QR-кода')}if(qr.amount){o.amount=qr.amount;o.src.unshift('сумма из QR-кода')}
+    rFill(o)}catch(e){rFill({merchant:'',amount:0,date:'',src:[],text:''});$('#rcMsg').className='msg err';$('#rcMsg').textContent='Не удалось обработать фото: '+(e.message||e)}}
+let rSug='';
+function rFill(o){$('#rProg').hidden=true;$('#rForm').hidden=false;fillSel('#rCat',C.filter(c=>c.kind==='expense'));fillSel('#rAcc',A);
+  let last='';try{last=localStorage.getItem('fb_vacc')||''}catch(e){}$('#rAcc').value=acc(last)?last:(A.find(a=>a.type==='card')||A[0]||{}).id||'';
+  $('#rMerch').value=o.merchant||'';$('#rAmt').value=o.amount||'';$('#rDate').value=o.date||today();$('#rText').textContent=(o.text||'').trim()||'—';
+  const[cid,why]=rCategory(o);$('#rCat').value=cid;rSug=cid;$('#rSrc').textContent=[...o.src,why].join(' · ');$('#rAmtL').textContent='Сумма, '+CURS[curOf($('#rAcc').value)];IM_rtext=o.text||'';
+  if(!o.amount)$('#rAmt').focus()}
+let IM_rtext='';
+$('#rMerch').addEventListener('change',()=>{const[cid,why]=rCategory({merchant:$('#rMerch').value,text:IM_rtext,key:(BRX.find(([re])=>re.test(' '+$('#rMerch').value.toLowerCase()))||[])[2]});if(cid){$('#rCat').value=cid;rSug=cid;$('#rSrc').textContent=why}});
+$('#rAcc').addEventListener('change',()=>$('#rAmtL').textContent='Сумма, '+CURS[curOf($('#rAcc').value)]);
+$('#rcSave').addEventListener('click',async()=>{if(!db||!canWrite)return;const amt=parseAmt($('#rAmt').value),merch=$('#rMerch').value.trim();if(!(amt>0))return msg('#rcMsg','Укажите сумму',1);
+  const o={type:'expense',amount:amt,accountId:$('#rAcc').value,categoryId:$('#rCat').value,date:$('#rDate').value||today(),note:(merch?merch+' · ':'')+'чек',via:'receipt'};if(!o.accountId)return msg('#rcMsg','Сначала добавьте счёт',1);
+  $('#rcSave').disabled=true;try{await db.collection('tx').add({...o,note:o.note.slice(0,120),currency:curOf(o.accountId),by:me||'',createdAt:Date.now()});try{localStorage.setItem('fb_vacc',o.accountId)}catch(e){}
+    if(merch&&$('#rLearn').checked){const id=mHash(merch),ex=RU.find(r=>r.id===id);if(!ex||ex.categoryId!==o.categoryId)await db.collection('rules').doc(id).set({merchant:merch,categoryId:o.categoryId}).catch(()=>{})}
+    msg('#rcMsg',`Записано: ${cm(amt,curOf(o.accountId))} · ${cat(o.categoryId)?.name||''}${merch?' · '+merch:''}`);$('#rForm').hidden=true}
+  catch(e){msg('#rcMsg','Не удалось сохранить, попробуйте ещё раз',1)}finally{$('#rcSave').disabled=false}});
+const rClose=()=>{$('#rSheet').hidden=true;if(location.hash==='#chek')history.replaceState(null,'','#operacii')};
+$('#rClose').addEventListener('click',rClose);$('#rSheet').addEventListener('click',e=>{if(e.target.id==='rSheet')rClose()});
+['#rFile','#rFile2'].forEach(x=>$(x).addEventListener('change',e=>{rOpen(e.target.files[0]);e.target.value=''}));
+window.__rParse=rParse;window.__rQR=rQR;window.__rCategory=rCategory;
 $('#rNbu').hidden=false;
 let monoT;
 async function monoStatus(){clearTimeout(monoT);try{const s=await api('GET','/api/mono'),st=$('#mStat');
