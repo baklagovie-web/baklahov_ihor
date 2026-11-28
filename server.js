@@ -56,6 +56,7 @@ if (process.env.DATABASE_URL) {
         ON CONFLICT (col, id) DO UPDATE SET data = EXCLUDED.data, updated_at = now()`, [col, id, data]);
     },
     async del(col, id) { await pool.query('DELETE FROM docs WHERE col=$1 AND id=$2', [col, id]); },
+    async get(col, id) { const { rows } = await pool.query('SELECT data FROM docs WHERE col=$1 AND id=$2', [col, id]); return rows[0] ? rows[0].data : null; },
   };
 } else {
   const FILE = path.join(__dirname, 'data.json');
@@ -75,6 +76,7 @@ if (process.env.DATABASE_URL) {
     },
     async put(col, id, d) { data[col][id] = d; flush(); },
     async del(col, id) { delete data[col][id]; flush(); },
+    async get(col, id) { return data[col] && data[col][id] ? JSON.parse(JSON.stringify(data[col][id])) : null; },
   };
 }
 
@@ -104,6 +106,8 @@ function clean(col, b) {
   };
 }
 
+const mono = require('./mono')({ store, password: PASSWORD });
+
 // ---------- HTTP ----------
 const okKey = k => PASSWORD && k && k.length === PASSWORD.length && crypto.timingSafeEqual(Buffer.from(k), Buffer.from(PASSWORD));
 function send(res, code, body, type = 'application/json; charset=utf-8') {
@@ -124,6 +128,10 @@ const server = http.createServer(async (req, res) => {
     const p = url.pathname;
     if (req.method === 'GET' && (p === '/' || p === '/index.html')) return send(res, 200, INDEX, 'text/html; charset=utf-8');
     if (p === '/healthz') return send(res, 200, { ok: true });
+    if (p === mono.hookPath) {
+      if (req.method === 'POST') { const body = await readBody(req).catch(() => null); send(res, 200, { ok: true }); return mono.handleWebhook(body); }
+      return send(res, 200, { ok: true });
+    }
     if (!p.startsWith('/api/')) return send(res, 404, { error: 'not found' });
     if (!PASSWORD) return send(res, 500, { error: 'FAMILY_PASSWORD не задан на сервере' });
     if (!okKey(req.headers['x-family-key'] || '')) return send(res, 401, { error: 'Неверный пароль' });
@@ -140,7 +148,29 @@ const server = http.createServer(async (req, res) => {
         return send(res, 200, out);
       } catch (e) { return send(res, 502, { error: 'сайт НБУ не ответил' }); }
     }
+    if (col === 'mono') {
+      if (req.method === 'GET') return send(res, 200, mono.status);
+      if (req.method === 'POST') {
+        if (!mono.configured()) return send(res, 400, { error: 'Не задана переменная MONO_TOKENS на Render' });
+        if (mono.status.running) return send(res, 409, { error: 'Синхронизация уже идёт' });
+        const b = await readBody(req).catch(() => ({}));
+        mono.sync(Math.max(1, Math.min(31, +b.days || 31))).catch(e => console.error(e));
+        return send(res, 202, { started: true, etaSec: mono.etaSec() });
+      }
+    }
     if (!COLS.includes(col)) return send(res, 404, { error: 'not found' });
+    if (req.method === 'PATCH' && col === 'tx' && id) {
+      const b = await readBody(req);
+      const tx = await store.get('tx', id);
+      if (!tx) return send(res, 404, { error: 'Операция не найдена' });
+      const all = await store.all();
+      const cat = all.categories.find(c => c.id === b.categoryId);
+      if (!cat || cat.kind !== tx.type) return send(res, 400, { error: 'Неверная категория' });
+      tx.categoryId = cat.id;
+      await store.put('tx', id, tx);
+      await mono.learn(tx, cat.id);
+      return send(res, 200, { id, ...tx });
+    }
     if (req.method === 'POST' && !id) {
       const d = clean(col, await readBody(req));
       if (!d) return send(res, 400, { error: 'Неверные данные' });
@@ -157,6 +187,7 @@ const server = http.createServer(async (req, res) => {
     }
     if (req.method === 'DELETE' && id) {
       if (col === 'settings') return send(res, 405, { error: 'method not allowed' });
+      if (col === 'accounts' && id.startsWith('mono_') && mono.configured()) return send(res, 409, { error: 'Карта Monobank подключена через MONO_TOKENS' });
       if (col === 'accounts' || col === 'categories') {
         const all = await store.all();
         const used = all.tx.some(t => t.accountId === id || t.toAccountId === id || t.categoryId === id);
@@ -172,5 +203,5 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-store.init().then(() => server.listen(PORT, () => console.log('Семейный бюджет запущен на порту ' + PORT)))
+store.init().then(() => server.listen(PORT, () => { console.log('Семейный бюджет запущен на порту ' + PORT); mono.start(); }))
   .catch(e => { console.error('Не удалось подключиться к базе:', e); process.exit(1); });

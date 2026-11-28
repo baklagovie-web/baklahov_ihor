@@ -96,6 +96,9 @@ tfoot td{font-weight:800;border-top:2px solid var(--line)}td.num small{display:b
 .pin{width:7.5em;min-height:38px;text-align:right;padding:0 10px;border-radius:10px;font-weight:700}
 .pn{font-weight:700}.pb{height:6px;background:var(--soft);border-radius:3px;margin-top:6px;overflow:hidden}.pb i{display:block;height:100%;border-radius:3px}
 .pg{grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr))}
+.tcat{min-height:36px;font-size:14px;padding:0 8px;width:auto;max-width:14em;background:transparent;border:1px solid var(--line);font-weight:600}
+.tag{display:inline-block;font-size:11px;font-weight:800;background:var(--ink);color:var(--bg);border-radius:6px;padding:1px 6px;margin-right:4px;vertical-align:1px}
+.mlog{list-style:none;margin:8px 0 0;padding:0;font-size:12px;color:var(--mute);font-family:ui-monospace,monospace}.mlog li{padding:2px 0}
 .rates{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}.rbtn{display:flex;gap:8px;flex-wrap:wrap}.rbtn .go{width:auto;flex:1}.rbtn #rNbu{margin-top:18px;min-height:52px;border-radius:16px}
 @media(max-width:600px){.pin{width:5em;padding:0 6px}.box{padding:16px}.plan table{font-size:13px}.box th,.box td{padding-inline:4px}.row{grid-template-columns:minmax(0,1fr)}.bars .r{grid-template-columns:minmax(0,7em) minmax(0,1fr) auto}.month b{min-width:7em}
 table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding:10px 12px;border-top:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute);font-weight:600}.stack td:empty{display:none}}
@@ -205,6 +208,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding:10
       <form class="add c" id="addCat"><label>Название<input id="cName" maxlength="40"></label><label>Вид<select id="cKind"><option value="expense">Расход</option><option value="income">Доход</option></select></label><button>Добавить</button></form>
     </div>
     <div class="box"><h3>Курсы валют к гривне</h3><div class="rates"><label>1 € EUR, ₴<input id="rEUR" inputmode="decimal"></label><label>1 $ USD, ₴<input id="rUSD" inputmode="decimal"></label><label>1 zł PLN, ₴<input id="rPLN" inputmode="decimal"></label></div><p class="mute" id="rMeta" style="margin-top:10px"></p><div class="rbtn"><button type="button" class="go" id="rSave">Сохранить курсы</button><button type="button" id="rNbu" hidden>Курс НБУ</button></div><p class="msg" id="rMsg"></p></div>
+    <div class="box" id="monoBox"><h3>Карты Monobank</h3><p class="mute" id="mStat">Проверяю подключение…</p><ul id="mLog" class="mlog"></ul><div class="rbtn"><button type="button" class="go" id="mSync">Загрузить операции за 31 день</button></div><p class="msg" id="mMsg"></p></div>
   </div>
   <p class="note">Все члены семьи видят одни и те же данные в реальном времени. Чтобы подключить их, отправьте им адрес сайта и семейный пароль — каждый входит под своим именем. Счёт или категорию можно удалить, только если по ним нет операций.</p>
 </section>
@@ -283,10 +287,10 @@ function render(){
   fillSel('#flAcc',A,'Все счета');
   const fw=$('#flWho').value,fa=$('#flAcc').value,ft=$('#flType').value;
   const list=mT.filter(t=>(!fw||t.by===fw)&&(!fa||t.accountId===fa||t.toAccountId===fa)&&(!ft||t.type===ft)).sort((a,b)=>b.date.localeCompare(a.date)||(b.createdAt||0)-(a.createdAt||0));
-  $('#txT tbody').innerHTML=list.map(t=>{const sign=t.type==='income'?'+':t.type==='expense'?'−':'';const cls=t.type==='income'?'inc':t.type==='expense'?'exp':'';
-    const c=t.type==='transfer'?'Перевод':esc(cat(t.categoryId)?.name||'Без категории');
+  if(!document.activeElement?.classList?.contains('tcat'))$('#txT tbody').innerHTML=list.map(t=>{const sign=t.type==='income'?'+':t.type==='expense'?'−':'';const cls=t.type==='income'?'inc':t.type==='expense'?'exp':'';
+    const c=t.type==='transfer'?'Перевод':canWrite&&db?`<select class="tcat" data-id="${esc(t.id)}" aria-label="Категория">${t.categoryId&&cat(t.categoryId)?'':'<option value="">Без категории</option>'}${C.filter(x=>x.kind===t.type).map(x=>`<option value="${esc(x.id)}" ${x.id===t.categoryId?'selected':''}>${esc(x.name)}</option>`).join('')}</select>`:esc(cat(t.categoryId)?.name||'Без категории');
     const a=t.type==='transfer'?esc(acc(t.accountId)?.name||'?')+' → '+esc(acc(t.toAccountId)?.name||'?'):esc(acc(t.accountId)?.name||'Удалённый счёт');
-    return `<tr><td>${dlabel(t.date)}</td><td>${c}</td><td>${a}</td><td>${esc(names[t.by]||'—')}</td><td>${esc(t.note)}</td><td class="num ${cls}">${sign}${cm(t.amount,tCur(t))}${t.type==='transfer'&&t.toAmount&&curOf(t.toAccountId)!==tCur(t)?' → '+cm(t.toAmount,curOf(t.toAccountId)):''}${tCur(t)!=='UAH'&&t.type!=='transfer'?`<small>≈ ${money(tUAH(t))}</small>`:''}</td><td class="num">${canWrite?`<button class="x" data-del="${esc(t.id)}" aria-label="Удалить">Удалить</button>`:''}</td></tr>`}).join('');
+    return `<tr><td>${dlabel(t.date)}</td><td>${c}</td><td>${a}</td><td>${esc(names[t.by]||'—')}</td><td>${t.via==='mono'?'<span class="tag">mono</span>':''}${esc(t.note)}</td><td class="num ${cls}">${sign}${cm(t.amount,tCur(t))}${t.type==='transfer'&&t.toAmount&&curOf(t.toAccountId)!==tCur(t)?' → '+cm(t.toAmount,curOf(t.toAccountId)):''}${tCur(t)!=='UAH'&&t.type!=='transfer'?`<small>≈ ${money(tUAH(t))}</small>`:''}</td><td class="num">${canWrite?`<button class="x" data-del="${esc(t.id)}" aria-label="Удалить">Удалить</button>`:''}</td></tr>`}).join('');
   $('#txEmpty').hidden=list.length>0;
   // day table
   const shown=days.slice(0,end).reverse();
@@ -411,6 +415,8 @@ document.addEventListener('change',async e=>{const i=e.target.closest('.pin');if
   const raw=i.value.trim(),v=raw===''?0:parseAmt(raw);if(isNaN(v)||v<0){i.value='';return}
   const ref=db.collection('plans').doc(month+'_'+i.dataset.plan);i.disabled=true;
   try{if(v>0)await ref.set({month,categoryId:i.dataset.plan,amount:v});else await ref.delete()}catch(err){msg('#planMsg','Не удалось сохранить план',1)}finally{i.disabled=false;render()}});
+document.addEventListener('change',async e=>{const sl=e.target.closest('.tcat');if(!sl||!db||!canWrite)return;sl.disabled=true;
+  try{await db.collection('tx').doc(sl.dataset.id).update({categoryId:sl.value})}catch(err){sl.style.borderColor='var(--neg)'}finally{sl.disabled=false;sl.blur();render()}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList?.contains('pin')){e.preventDefault();e.target.blur()}});
 $('#copyPlan').addEventListener('click',async()=>{if(!db||!canWrite)return;const prev=shiftM(month,-1),src=P.filter(p=>p.month===prev);
   if(!src.length)return msg('#planMsg','В прошлом месяце план не задан',1);
@@ -424,7 +430,7 @@ const normPlan=d=>{const o=d.data()||{};return{id:d.id,month:String(o.month||'')
 function applyRates(docs){const r=docs.find(d=>d.id==='rates');if(r){const o=r.data()||{};for(const c of ['EUR','USD','PLN'])if(+o[c]>0)R[c]=+o[c];ratesMeta=o}render()}
 async function refreshNames(){if(!user)return;const ids=[...new Set(T.map(t=>t.by).filter(Boolean))];if(!ids.length)return;
   try{const ps=await user.profiles(ids);let ch=false;for(const id of ids){const n=ps?.[id]?.name||'';if(n&&names[id]!==n){names[id]=n;ch=true}}if(ch)render()}catch(e){}}
-const normTx=d=>{const o=d.data()||{};return{id:d.id,type:['income','expense','transfer'].includes(o.type)?o.type:'expense',amount:Math.abs(+o.amount||0),accountId:String(o.accountId||''),toAccountId:String(o.toAccountId||''),categoryId:String(o.categoryId||''),date:/^\d{4}-\d\d-\d\d$/.test(o.date)?o.date:'1970-01-01',note:String(o.note||''),by:String(o.by||''),createdAt:+o.createdAt||0,toAmount:Math.abs(+o.toAmount||0),currency:CURL.includes(o.currency)?o.currency:''}};
+const normTx=d=>{const o=d.data()||{};return{id:d.id,type:['income','expense','transfer'].includes(o.type)?o.type:'expense',amount:Math.abs(+o.amount||0),accountId:String(o.accountId||''),toAccountId:String(o.toAccountId||''),categoryId:String(o.categoryId||''),date:/^\d{4}-\d\d-\d\d$/.test(o.date)?o.date:'1970-01-01',note:String(o.note||''),by:String(o.by||''),createdAt:+o.createdAt||0,toAmount:Math.abs(+o.toAmount||0),currency:CURL.includes(o.currency)?o.currency:'',via:String(o.via||''),mcc:+o.mcc||0}};
 const normAcc=d=>{const o=d.data()||{};return{id:d.id,name:String(o.name||'Счёт'),type:o.type==='cash'?'cash':'card',currency:CURL.includes(o.currency)?o.currency:'UAH',initial:+o.initial||0,order:+o.order||0}};
 const normCat=d=>{const o=d.data()||{};return{id:d.id,name:String(o.name||'Категория'),kind:o.kind==='income'?'income':'expense',order:+o.order||0}};
 
@@ -435,12 +441,12 @@ async function api(method,url,body){
   let r;try{r=await fetch(url,{method,headers:{'Content-Type':'application/json','X-Family-Key':API.key},body:body?JSON.stringify(body):undefined})}catch(e){throw{code:'net'}}
   if(r.status===401){showLogin('Неверный пароль');throw{code:'auth'}}
   const j=await r.json().catch(()=>({}));if(!r.ok)throw{code:r.status===409?'used':'server',message:j.error};return j}
-const listeners={};
-async function poll(){try{const st=await api('GET','/api/state');for(const c in listeners){const docs=(st[c]||[]).map(o=>({id:o.id,exists:true,data:()=>o}));listeners[c].forEach(f=>f({docs,metadata:{fromCache:false}}))}}
+const listeners={},lastJ={};
+async function poll(){try{const st=await api('GET','/api/state');for(const c in listeners){const j=JSON.stringify(st[c]||[]);if(j===lastJ[c])continue;lastJ[c]=j;const docs=(st[c]||[]).map(o=>({id:o.id,exists:true,data:()=>o}));listeners[c].forEach(f=>f({docs,metadata:{fromCache:false}}))}}
   catch(e){if(e.code!=='auth')setSync('Нет связи с сервером — повторяю…','warn')}}
 const fdb={collection:c=>({onSnapshot(f){(listeners[c]=listeners[c]||[]).push(f);return()=>{}},
   add:async d=>{const r=await api('POST','/api/'+c,d);poll();return r},
-  doc:id=>({delete:async()=>{await api('DELETE','/api/'+c+'/'+encodeURIComponent(id));poll()},set:async d=>{await api('PUT','/api/'+c+'/'+encodeURIComponent(id),d);poll()}})})};
+  doc:id=>({delete:async()=>{await api('DELETE','/api/'+c+'/'+encodeURIComponent(id));poll()},set:async d=>{await api('PUT','/api/'+c+'/'+encodeURIComponent(id),d);poll()},update:async d=>{await api('PATCH','/api/'+c+'/'+encodeURIComponent(id),d);poll()}})})};
 const fuser={id:async()=>API.name,can:async()=>true,profiles:async ids=>Object.fromEntries(ids.map(i=>[i,{name:i}]))};
 let started=false;
 function start(){if(started)return;started=true;db=fdb;user=fuser;me=API.name;
@@ -450,11 +456,18 @@ function start(){if(started)return;started=true;db=fdb;user=fuser;me=API.name;
   sub('tx',normTx,v=>T=v,'t');
   sub('plans',normPlan,v=>P=v,'p');
   db.collection('settings').onSnapshot(sn=>applyRates(sn.docs),()=>{});
-  poll();setInterval(()=>{if(!document.hidden)poll()},5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()})}
+  poll();monoStatus();setInterval(()=>{if(!document.hidden)poll()},5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()})}
 $('#lForm').addEventListener('submit',async e=>{e.preventDefault();API.name=$('#lName').value.trim();API.key=$('#lPass').value;$('#lErr').textContent='Проверяю…';
   try{await api('GET','/api/state');try{localStorage.setItem('fb_key',API.key);localStorage.setItem('fb_name',API.name)}catch(e){}$('#login').hidden=true;$('#lPass').value='';me=API.name;start();poll()}
   catch(err){if(err.code!=='auth')$('#lErr').textContent=err.message?'Ошибка сервера: '+err.message:'Сервер недоступен. Если сайт только что проснулся, подождите минуту и попробуйте снова.'}});
 $('#rNbu').hidden=false;
+let monoT;
+async function monoStatus(){clearTimeout(monoT);try{const s=await api('GET','/api/mono'),st=$('#mStat');
+  if(!s.configured){st.innerHTML='Не подключено. Добавьте на Render переменную <b>MONO_TOKENS</b> с личным токеном из api.monobank.ua.';$('#mSync').disabled=true}
+  else{st.innerHTML=`Подключено токенов: <b>${s.configured}</b> · ${s.webhook?'операции приходят сразу после оплаты':'мгновенные уведомления выключены'}${s.lastSync?' · синхронизация '+new Date(s.lastSync).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):''}${s.running?' · <b>идёт синхронизация…</b>':''}`;$('#mSync').disabled=s.running||!canWrite}
+  $('#mLog').innerHTML=(s.log||[]).slice(0,5).map(l=>`<li>${esc(l)}</li>`).join('');
+  monoT=setTimeout(monoStatus,s.running?8000:60000)}catch(e){}}
+$('#mSync').addEventListener('click',async()=>{try{const r=await api('POST','/api/mono',{days:31});msg('#mMsg',`Синхронизация запущена — около ${Math.max(1,Math.ceil(r.etaSec/60))} мин (Monobank разрешает 1 запрос в минуту). Страницу можно закрыть.`);monoStatus()}catch(e){msg('#mMsg',e.message||'Не удалось запустить',1)}});
 $('#rNbu').addEventListener('click',async()=>{const b=$('#rNbu');b.disabled=true;msg('#rMsg','Загружаю курс НБУ…');
   try{const r=await api('GET','/api/nbu');await saveRates({EUR:r.EUR,USD:r.USD,PLN:r.PLN},'nbu',{date:r.date||''});msg('#rMsg','Загружен курс НБУ'+(r.date?' на '+r.date:''))}
   catch(e){msg('#rMsg',e.message?'Не удалось получить курс НБУ: '+e.message:'Не удалось получить курс НБУ',1)}finally{b.disabled=false}});
