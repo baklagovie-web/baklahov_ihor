@@ -178,6 +178,17 @@ tr.flash td{background:color-mix(in srgb,var(--acc) 22%,transparent)!important}
   .pm svg{width:28px;height:28px}#qInc{left:max(16px,env(safe-area-inset-left))}#qExp{left:calc(max(16px,env(safe-area-inset-left)) + 76px)}#qTrf{left:calc(max(16px,env(safe-area-inset-left)) + 152px)}
   body{padding-bottom:100px}.toast{bottom:100px}
 }
+.hsum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}.hsum>div{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:12px 16px;box-shadow:var(--shadow)}
+.hsum b{display:block;font-size:clamp(18px,2.6vw,24px);font-weight:800;white-space:nowrap;letter-spacing:-.01em}.hsum small{display:block;font-size:11px;color:var(--mute);font-weight:600}
+.hgrid{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:24px;align-items:start;background:var(--panel);border:1px solid var(--line);border-radius:28px;padding:clamp(16px,2.5vw,28px);box-shadow:var(--shadow)}
+.hdonut svg{width:100%;max-width:320px;height:auto;display:block;margin:auto}.hdonut .pc1{font-size:12px;fill:var(--mute)}.hdonut .pc2{font-size:20px;font-weight:800;fill:var(--ink)}
+.hk{margin-bottom:12px;max-width:320px}
+.htiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+.ht{display:grid;justify-items:center;align-content:start;gap:6px;padding:12px 6px 10px;border-radius:18px;background:var(--soft);min-height:118px;text-align:center;font-weight:700}
+.ht:hover{background:color-mix(in srgb,var(--c) 14%,var(--soft))}.ht i{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;font-size:25px;font-style:normal;background:color-mix(in srgb,var(--c) 26%,var(--panel));box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--c) 45%,transparent)}
+.ht span{font-size:12px;line-height:1.2;overflow-wrap:break-word;max-width:100%}.ht b{font-size:12px;font-weight:800;color:var(--mute);white-space:nowrap}.ht b.on{color:var(--ink)}
+.ht.add i{background:transparent;box-shadow:inset 0 0 0 2px var(--line)}
+@media(max-width:700px){.accs{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:min(78%,260px);overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;margin-inline:-4px;padding-inline:4px}.accs>.acc{scroll-snap-align:start}.hgrid{grid-template-columns:minmax(0,1fr)}.hdonut svg{max-width:230px}.hk{max-width:none}.hsum{grid-template-columns:repeat(2,minmax(0,1fr))}.htiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .rates{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}.rbtn{display:flex;gap:8px;flex-wrap:wrap}.rbtn .go{width:auto;flex:1}.rbtn #rNbu{margin-top:18px;min-height:52px;border-radius:16px}
 @media(max-width:600px){.pie{grid-template-columns:minmax(0,1fr)}.pie svg{max-width:200px}.cl li{grid-template-columns:40px minmax(0,1fr)}.cl li .cc{grid-column:2;justify-content:flex-end}.pin{width:5em;padding:0 6px}.box{padding:16px}.plan table{font-size:13px}.box th,.box td{padding-inline:4px}.row{grid-template-columns:minmax(0,1fr)}.bars .r{grid-template-columns:minmax(0,7em) minmax(0,1fr) auto}.month b{min-width:7em}
 table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding:10px 12px;border-top:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute);font-weight:600}.stack td:empty{display:none}}
@@ -187,10 +198,19 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding:10
 <header class="band top">
   <div><h1>Семейный бюджет</h1><span id="sync" class="sync">Подключение…</span><button class="who" id="logout" type="button">Сменить пользователя</button></div>
   <div class="tb"><button type="button" class="pm inc" id="qInc" aria-label="Добавить доход" title="Доход">+</button><button type="button" class="pm exp" id="qExp" aria-label="Добавить расход" title="Расход">−</button><button type="button" class="pm trf" id="qTrf" aria-label="Перевод между счетами" title="Перевод между счетами"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15M15 4l4 4-4 4"/><path d="M20 16H5M9 12l-4 4 4 4"/></svg></button><button type="button" class="thb" id="thBtn" aria-label="Тема оформления" title="Тема: авто"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg></button><button type="button" class="sbtn" id="sOpen" aria-label="Поиск операций" title="Поиск (Ctrl+K)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Поиск</span></button><div class="pseg" id="pSeg" role="group" aria-label="Период"><button type="button" data-p="day">День</button><button type="button" data-p="month">Месяц</button><button type="button" data-p="year">Год</button></div><div class="month"><button id="prev" aria-label="Предыдущий месяц">‹</button><b id="mlabel"></b><button id="next" aria-label="Следующий месяц">›</button></div></div>
-  <nav class="nav" aria-label="Разделы"><a href="#obzor">Обзор</a><a href="#operacii">Операции</a><a href="#plan">План</a><a href="#scheta">Счета</a><a href="#kategorii">Категории</a><a href="#import">Импорт</a><a href="#nastroyki">Настройки</a></nav>
+  <nav class="nav" aria-label="Разделы"><a href="#obzor">Главная</a><a href="#analitika">Аналитика</a><a href="#operacii">Операции</a><a href="#plan">План</a><a href="#scheta">Счета</a><a href="#kategorii">Категории</a><a href="#import">Импорт</a><a href="#nastroyki">Настройки</a></nav>
 </header>
 
-<section class="band" data-tab="obzor"><div class="hero">
+<section class="band home" data-tab="obzor">
+  <div class="hsum"><div><span class="lbl">На счетах</span><b id="hTot">—</b><small id="hSub"></small></div><div><span class="lbl" id="hInL">Доходы</span><b class="inc" id="hIn">—</b></div><div><span class="lbl" id="hOutL">Расходы</span><b class="exp" id="hOut">—</b></div><div><span class="lbl" id="hNetL">Баланс</span><b id="hNet">—</b></div></div>
+  <div class="hgrid">
+    <div class="hdonut"><svg id="hPie" viewBox="0 0 200 200" role="img" aria-label="Структура за период"></svg></div>
+    <div><div class="seg hk" id="hSeg"><button type="button" data-k="expense" class="on">Расходы</button><button type="button" data-k="income">Доходы</button></div>
+      <div class="htiles" id="hTiles"></div><p class="mute" style="margin:12px 0 0;font-size:13px">Нажмите на категорию — сразу откроется ввод суммы.</p></div>
+  </div>
+</section>
+
+<section class="band" data-tab="analitika"><div class="hero">
   <div>
     <div class="lbl">Всего на всех счетах <span id="asof"></span></div>
     <div id="total" class="big">—</div>
@@ -251,7 +271,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding:10
   </div>
 </section>
 
-<section class="band dyn" data-tab="obzor">
+<section class="band dyn" data-tab="analitika">
   <h2 id="dynH">Динамика за месяц</h2>
   <div class="grid2">
     <div><h3 id="bOutH">Расходы по дням</h3><div class="fig sm"><svg id="barOut" role="img" aria-label="Расходы по дням"></svg></div></div>
@@ -436,7 +456,7 @@ const guessAccIcon=a=>a.type==='savings'?'🔐':a.type==='loan'?'🤝':/копи
 const catIcon=c=>c?(c.icon||guessCatIcon(c.name,c.kind)):'❔',accIcon=a=>a?(a.icon||guessAccIcon(a)):'❔';
 const EMO_CAT=['🛒','🍎','🥖','🥩','🍷','☕','🍽️','🍕','🍔','🚗','⛽','🚕','🚌','🚇','✈️','🅿️','🔧','💡','🔥','💧','🏠','🛋️','🧹','🔨','📱','🌐','📺','💊','🏥','🦷','👕','👟','👗','👶','🧸','🎒','📚','🎓','🎬','🎮','🎵','🎟️','🏋️','⚽','🚴','🎁','💐','🐶','🐱','💄','💇','🧾','🏦','🔑','🚬','🍼','🧴','🛠️','🏖️','⛪','❤️','📦'],
   EMO_INC=['💼','💻','💸','💰','📈','🎁','🔑','🏦','🪙','💵','👴','🏆','🤝','🧾','📥','🛍️'],EMO_ACC=['💳','💵','💶','💷','🪙','🏦','💰','🐷','👛','🏧','💎','🐈‍⬛','🟡','🟢','🔵','🔴'];
-const TABS=['obzor','operacii','plan','scheta','kategorii','import','nastroyki'];
+const TABS=['obzor','analitika','operacii','plan','scheta','kategorii','import','nastroyki'];
 const CURS={UAH:'₴',EUR:'€',USD:'$',PLN:'zł'},CURL=Object.keys(CURS);
 const R={UAH:1,EUR:51.7,USD:44.5,PLN:12};let ratesMeta={};
 const cm=(x,c)=>(x<0?'−':'')+nf.format(Math.abs(Math.round(x*100)/100))+'\u00a0'+(CURS[c]||'₴');
@@ -515,7 +535,7 @@ function render(){
   $('#dayT tbody').innerHTML=shown.length?shown.map(x=>`<tr><td>${x.tt}</td><td class="num ${x.inc?'inc':''}">${x.inc?'+'+money(x.inc):'—'}</td><td class="num ${x.out?'exp':''}">${x.out?'−'+money(x.out):'—'}</td><td class="num ${x.bal<0?'neg':''}"><b>${money(x.bal)}</b></td></tr>`).join(''):'<tr><td colspan="4" class="empty">Этот период ещё не начался.</td></tr>';
   // settings
   renderAccEd(asOf);renderCatEd();requestAnimationFrame(()=>document.querySelectorAll('.cl textarea').forEach(fitTA));renderSavDebt();
-  renderPlan(mT);renderRates();updLabels();if(!$('#sSheet').hidden)sRun();
+  renderHome(mT,tot,mIn,mOut,PL);renderPlan(mT);renderRates();updLabels();if(!$('#sSheet').hidden)sRun();
   drawAll();
 }
 
@@ -649,6 +669,15 @@ async function savMove(dir){if(!db||!canWrite)return;let sv=A.find(a=>a.type==='
   delete $('#qToAmt').dataset.touched;qCurL()}
 let planRO=false;
 function ioOf(pred){let i=0,o=0;for(const t of T)if(t.date&&pred(t.date)){if(t.type==='income')i+=tUAH(t);else if(t.type==='expense')o+=tUAH(t)}return {i,o}}
+let hKind='expense';
+function renderHome(mT,tot,mIn,mOut,PL){$('#hTot').textContent=A.length?money(tot):'—';$('#hTot').classList.toggle('neg',tot<0);$('#hSub').textContent=$('#heroSub').textContent;
+  $('#hInL').textContent='Доходы '+PL[0];$('#hOutL').textContent='Расходы '+PL[0];$('#hNetL').textContent='Баланс '+PL[1];$('#hIn').textContent=money(mIn);$('#hOut').textContent=money(mOut);
+  const n=$('#hNet'),bal=mIn-mOut;n.textContent=(bal>0?'+':'')+money(bal);n.className=bal<0?'neg':'inc';
+  document.querySelectorAll('#hSeg button').forEach(b=>b.classList.toggle('on',b.dataset.k===hKind));
+  const g={};for(const t of mT)if(t.type===hKind){const k=t.categoryId||'';g[k]=(g[k]||0)+tUAH(t)}const rows=Object.entries(g).sort((a,b)=>b[1]-a[1]),sum=rows.reduce((s2,r)=>s2+r[1],0);
+  donut($('#hPie'),rows,sum,hKind==='income'?'доходы':'расходы');
+  const w=canWrite&&db;$('#hTiles').innerHTML=C.filter(c=>c.kind===hKind).map(c=>{const v=g[c.id]||0;
+    return `<button type="button" class="ht" data-ht="${esc(c.id)}" style="--c:${catColor(c)}" ${w?'':'disabled'} aria-label="${esc(c.name)}${v?': '+money(v):''}"><i>${catIcon(c)}</i><span>${esc(c.name)}</span><b class="${v?'on':''}">${v?money(v):'—'}</b></button>`}).join('')+`<a class="ht add" href="#kategorii" style="--c:#94a3b8;text-decoration:none;color:inherit"><i>＋</i><span>Категории</span><b></b></a>`}
 function devCell(k,p,f){if(!p&&!f)return '<td class="num">—</td>';const d=f-p,good=k==='expense'?d<=0:d>=0,pct=p?Math.round(d/p*100):null;
   return `<td class="num ${good?'inc':'neg'}">${d>0?'+':''}${money(d)}${pct!==null?`<small>${pct>0?'+':pct<0?'−':''}${Math.abs(pct)}%</small>`:''}</td>`}
 function planRow(k,c,p,f){const pct=p?Math.min(f/p*100,100):0,over=p&&f>p,col=k==='expense'?(over?'var(--neg)':'var(--exp)'):'var(--inc)';
@@ -778,6 +807,8 @@ $('#catSet').addEventListener('click',async()=>{if(!db||!canWrite)return;const b
   const has=(k,name)=>{const st=name.toLowerCase().split(' ')[0].slice(0,5);return C.some(c=>c.kind===k&&c.name.toLowerCase().split(/[^a-zа-яёіїєґ]+/).some(w=>w.startsWith(st)))};
   try{for(const k of ['expense','income']){let mx=Math.max(0,...C.filter(c=>c.kind===k).map(c=>c.order||0));for(const name of CAT_SET[k])if(!has(k,name)){await db.collection('categories').add({name,kind:k,order:++mx});n++}}
     msg('#catMsg',n?`Добавлено категорий: ${n}. Уже существующие похожие категории пропущены.`:'Все категории из набора уже есть.')}catch(e){msg('#catMsg','Не удалось добавить',1)}finally{b.disabled=false}});
+$('#hSeg').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){hKind=b.dataset.k;render()}});
+$('#hTiles').addEventListener('click',e=>{const b=e.target.closest('[data-ht]');if(!b)return;qOpen(hKind);qCat=b.dataset.ht;qCats()});
 $('#sOpen').addEventListener('click',sOpen);$('#sClose').addEventListener('click',sClose);$('#sSheet').addEventListener('click',e=>{if(e.target.id==='sSheet')sClose();const b=e.target.closest('[data-go]');if(b)sGo(b.dataset.go)});
 let sT;$('#sQ').addEventListener('input',()=>{clearTimeout(sT);sT=setTimeout(sRun,120)});['#sType','#sAcc','#sPer'].forEach(x=>$(x).addEventListener('change',sRun));
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();sOpen()}else if(e.key==='Escape'&&!$('#sSheet').hidden)sClose();else if(e.key==='Enter'&&e.target.id==='sQ'){const b=$('#sRes .sr');if(b)b.focus()}});
