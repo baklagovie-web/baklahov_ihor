@@ -10,6 +10,13 @@ const PASSWORD = process.env.FAMILY_PASSWORD || '';
 const COLS = ['accounts', 'categories', 'tx', 'plans', 'settings'];
 const CURS = ['UAH', 'EUR', 'USD', 'PLN'];
 const INDEX = fs.readFileSync(path.join(__dirname, 'public', 'index.html'));
+const STATIC = {
+  '/manifest.webmanifest': 'application/manifest+json; charset=utf-8',
+  '/icon-192.png': 'image/png',
+  '/icon-512.png': 'image/png',
+  '/sw.js': 'text/javascript; charset=utf-8',
+};
+const FILES = Object.fromEntries(Object.keys(STATIC).map(p => [p, fs.readFileSync(path.join(__dirname, 'public', p.slice(1)))]));
 
 const DEFAULTS = {
   accounts: [
@@ -128,6 +135,7 @@ const server = http.createServer(async (req, res) => {
     const p = url.pathname;
     if (req.method === 'GET' && (p === '/' || p === '/index.html')) return send(res, 200, INDEX, 'text/html; charset=utf-8');
     if (p === '/healthz') return send(res, 200, { ok: true });
+    if (req.method === 'GET' && FILES[p]) { res.writeHead(200, { 'Content-Type': STATIC[p], 'Cache-Control': 'public, max-age=3600' }); return res.end(FILES[p]); }
     if (p === mono.hookPath) {
       if (req.method === 'POST') { const body = await readBody(req).catch(() => null); send(res, 200, { ok: true }); return mono.handleWebhook(body); }
       return send(res, 200, { ok: true });

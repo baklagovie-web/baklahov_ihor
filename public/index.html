@@ -2,6 +2,7 @@
 <html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Семейный бюджет</title>
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#101318"><link rel="apple-touch-icon" href="/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Бюджет">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /*
@@ -112,6 +113,18 @@ tfoot td{font-weight:800;border-top:2px solid var(--line)}td.num small{display:b
 .cl{list-style:none;margin:0;padding:0}.cl li{display:grid;grid-template-columns:12px minmax(0,1fr) auto auto auto auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
 .cl li>i{width:12px;height:12px;border-radius:4px}.cl input{min-height:40px;font-weight:700}.cl small{color:var(--mute);font-size:12px;white-space:nowrap}
 .cl .mv{width:36px;min-height:36px;padding:0;border-radius:10px;font-size:14px}.cl .x{min-height:36px;padding:0 10px;font-size:13px;border-radius:10px}
+.fab{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:6;width:64px;height:64px;min-height:64px;border-radius:50%;padding:0;display:grid;place-items:center;background:linear-gradient(135deg,#34d399,#0f9f6e);color:#fff;box-shadow:0 14px 30px -8px rgb(15 159 110/.55)}
+.fab svg,.mic svg{width:28px;height:28px}.fab:hover{transform:translateY(-2px)}
+.vbox{width:min(100%,520px);max-height:calc(100vh - 32px);overflow:auto}
+.mic{display:grid;place-items:center;width:96px;height:96px;min-height:96px;border-radius:50%;margin:6px auto 4px;padding:0;background:var(--ink);color:var(--bg);position:relative}
+.mic svg{width:40px;height:40px}.mic.on{background:#e5483d;color:#fff}
+.mic.on::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:3px solid #e5483d;opacity:.6}
+@media(prefers-reduced-motion:no-preference){.mic.on::after{animation:pulse 1.2s ease-out infinite}@keyframes pulse{from{transform:scale(.9);opacity:.7}to{transform:scale(1.25);opacity:0}}}
+.vstat{text-align:center;color:var(--mute);font-size:14px;margin:6px 0}.vtext{text-align:center;font-size:20px;font-weight:700;min-height:1.4em;margin:4px 0 8px}
+.vprev{border-top:1px solid var(--line);margin-top:14px;padding-top:6px}.vtop{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
+.vtop select{width:auto;min-height:36px;font-size:13px;border-radius:999px}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--ink);margin-top:14px}.chk input{width:20px;height:20px;min-height:20px}
+.undo{margin-left:8px;min-height:32px;padding:0 12px;font-size:13px;border-radius:999px}
 .rates{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}.rbtn{display:flex;gap:8px;flex-wrap:wrap}.rbtn .go{width:auto;flex:1}.rbtn #rNbu{margin-top:18px;min-height:52px;border-radius:16px}
 @media(max-width:600px){.pie{grid-template-columns:minmax(0,1fr)}.pie svg{max-width:200px}.cl li{grid-template-columns:12px minmax(0,1fr) auto auto auto}.cl li small{display:none}.pin{width:5em;padding:0 6px}.box{padding:16px}.plan table{font-size:13px}.box th,.box td{padding-inline:4px}.row{grid-template-columns:minmax(0,1fr)}.bars .r{grid-template-columns:minmax(0,7em) minmax(0,1fr) auto}.month b{min-width:7em}
 table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding:10px 12px;border-top:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute);font-weight:600}.stack td:empty{display:none}}
@@ -242,6 +255,24 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding:10
   <p class="note">Все члены семьи видят одни и те же данные в реальном времени. Чтобы подключить их, отправьте им адрес сайта и семейный пароль — каждый входит под своим именем.</p>
 </section>
 
+<button id="vFab" class="fab" type="button" aria-label="Голосовая запись" title="Голосовая запись"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg></button>
+<div id="vSheet" class="ov" hidden><div class="box vbox" role="dialog" aria-modal="true" aria-labelledby="vTitle">
+  <div class="ph" style="margin-bottom:4px"><h2 id="vTitle">Запись голосом</h2><button type="button" id="vClose" class="x" aria-label="Закрыть">Закрыть</button></div>
+  <div class="vtop"><select id="vLang" aria-label="Язык"><option value="ru-RU">Русский</option><option value="uk-UA">Українська</option></select></div>
+  <button type="button" id="vMic" class="mic" aria-label="Говорить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg></button>
+  <p class="vstat" id="vStat">Нажмите на микрофон и скажите, например: «продукты 450 гривен с карты»</p>
+  <p class="vtext" id="vText"></p>
+  <label>Или напишите / надиктуйте с клавиатуры<input id="vInput" placeholder="кафе 250 наличными" enterkeyhint="done"></label>
+  <div id="vPrev" class="vprev" hidden>
+    <div class="seg" id="vSeg" style="margin-top:10px"><button type="button" data-k="expense">Расход</button><button type="button" data-k="income">Доход</button><button type="button" data-k="transfer">Перевод</button></div>
+    <div class="row"><label><span id="vAmtL">Сумма</span><input id="vAmt" inputmode="decimal"></label><label>Дата<input type="date" id="vDate"></label></div>
+    <div class="row"><label><span id="vAccL">Счёт</span><select id="vAcc"></select></label><label id="vCatW">Категория<select id="vCat"></select></label><label id="vToW" hidden>На счёт<select id="vTo"></select></label></div>
+    <label>Комментарий<input id="vNote" maxlength="120"></label>
+    <button class="go" id="vSave" type="button">Сохранить</button>
+  </div>
+  <label class="chk"><input type="checkbox" id="vAuto"> Сохранять сразу, без подтверждения</label>
+  <p class="msg" id="vMsg"></p>
+</div></div>
 <div id="login" class="ov" hidden><form id="lForm" class="box" autocomplete="on"><h2>Вход в семейный бюджет</h2><label>Ваше имя<input id="lName" maxlength="40" required placeholder="Например, Игорь" autocomplete="nickname"></label><label>Семейный пароль<input id="lPass" type="password" required autocomplete="current-password"></label><button class="go">Войти</button><p class="msg err" id="lErr"></p></form></div>
 <script>
 {
@@ -325,7 +356,7 @@ function render(){
   if(!document.activeElement?.classList?.contains('tcat'))$('#txT tbody').innerHTML=list.map(t=>{const sign=t.type==='income'?'+':t.type==='expense'?'−':'';const cls=t.type==='income'?'inc':t.type==='expense'?'exp':'';
     const c=t.type==='transfer'?'Перевод':canWrite&&db?`<select class="tcat" data-id="${esc(t.id)}" aria-label="Категория">${t.categoryId&&cat(t.categoryId)?'':'<option value="">Без категории</option>'}${C.filter(x=>x.kind===t.type).map(x=>`<option value="${esc(x.id)}" ${x.id===t.categoryId?'selected':''}>${esc(x.name)}</option>`).join('')}</select>`:esc(cat(t.categoryId)?.name||'Без категории');
     const a=t.type==='transfer'?esc(acc(t.accountId)?.name||'?')+' → '+esc(acc(t.toAccountId)?.name||'?'):esc(acc(t.accountId)?.name||'Удалённый счёт');
-    return `<tr><td>${dlabel(t.date)}</td><td>${c}</td><td>${a}</td><td>${esc(names[t.by]||'—')}</td><td>${t.via==='mono'?'<span class="tag">mono</span>':''}${esc(t.note)}</td><td class="num ${cls}">${sign}${cm(t.amount,tCur(t))}${t.type==='transfer'&&t.toAmount&&curOf(t.toAccountId)!==tCur(t)?' → '+cm(t.toAmount,curOf(t.toAccountId)):''}${tCur(t)!=='UAH'&&t.type!=='transfer'?`<small>≈ ${money(tUAH(t))}</small>`:''}</td><td class="num">${canWrite?`<button class="x" data-del="${esc(t.id)}" aria-label="Удалить">Удалить</button>`:''}</td></tr>`}).join('');
+    return `<tr><td>${dlabel(t.date)}</td><td>${c}</td><td>${a}</td><td>${esc(names[t.by]||'—')}</td><td>${t.via==='mono'?'<span class="tag">mono</span>':t.via==='voice'?'<span class="tag">голос</span>':''}${esc(t.note)}</td><td class="num ${cls}">${sign}${cm(t.amount,tCur(t))}${t.type==='transfer'&&t.toAmount&&curOf(t.toAccountId)!==tCur(t)?' → '+cm(t.toAmount,curOf(t.toAccountId)):''}${tCur(t)!=='UAH'&&t.type!=='transfer'?`<small>≈ ${money(tUAH(t))}</small>`:''}</td><td class="num">${canWrite?`<button class="x" data-del="${esc(t.id)}" aria-label="Удалить">Удалить</button>`:''}</td></tr>`}).join('');
   $('#txEmpty').hidden=list.length>0;
   // day table
   const shown=days.slice(0,end).reverse();
@@ -517,10 +548,90 @@ function start(){if(started)return;started=true;db=fdb;user=fuser;me=API.name;
   sub('tx',normTx,v=>T=v,'t');
   sub('plans',normPlan,v=>P=v,'p');
   db.collection('settings').onSnapshot(sn=>applyRates(sn.docs),()=>{});
-  poll();monoStatus();setInterval(()=>{if(!document.hidden)poll()},5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()})}
+  poll().then(()=>{if(location.hash==='#zapis')vOpen(true)});monoStatus();setInterval(()=>{if(!document.hidden)poll()},5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()})}
 $('#lForm').addEventListener('submit',async e=>{e.preventDefault();API.name=$('#lName').value.trim();API.key=$('#lPass').value;$('#lErr').textContent='Проверяю…';
   try{await api('GET','/api/state');try{localStorage.setItem('fb_key',API.key);localStorage.setItem('fb_name',API.name)}catch(e){}$('#login').hidden=true;$('#lPass').value='';me=API.name;start();poll()}
   catch(err){if(err.code!=='auth')$('#lErr').textContent=err.message?'Ошибка сервера: '+err.message:'Сервер недоступен. Если сайт только что проснулся, подождите минуту и попробуйте снова.'}});
+
+// ---------- голосовая запись ----------
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const VSYN={expense:[[/продукт|супермаркет|магазин|атб|сільпо|сильпо|новус|novus|еда|їжа|ашан|метро кэш/,'продукт'],[/кафе|ресторан|кофе|кава|обед|обід|доставк|пицц|піц|суши|макдон|\sбар\s|глово|glovo/,'кафе'],
+  [/такси|таксі|бензин|заправ|топлив|пальне|метро|автобус|проезд|проїзд|uber|убер|bolt|болт|парков|маршрутк|поезд|потяг|автомой|шиномонт/,'транспорт'],[/коммунал|комунал|\sсвет|світл|\sгаз\s|\sвод[аиу]\s|квартплат|электр|електр|опален|отоплен/,'коммунал'],
+  [/телефон|интернет|інтернет|связь|зв.язок|мобильн|мобільн|киевстар|київстар|lifecell|водафон|vodafone/,'связ'],[/аптек|лекарств|ліки|врач|лікар|больниц|лікарн|стомат|анализ|аналіз|клиник|клінік/,'здоров'],
+  [/одежд|одяг|обув|взутт|куртк|джинс|кросівк|кроссовк|футболк/,'одежд'],[/ребен|дет[иья]|дитин|діт|садик|школ|игрушк|іграшк|памперс|подгузн/,'дет'],[/ремонт|мебел|меблі|бытов|побутов|посуд|хозтовар|господар|\sдом\s/,'дом'],
+  [/кино|кіно|театр|развлеч|розваг|концерт|\sигр|\sігр|netflix|нетфликс|youtube|ютуб|подписк|підписк/,'развлеч'],[/подар/,'подар'],[/спорт|фитнес|фітнес|тренаж|басейн|бассейн/,'спорт']],
+ income:[[/зарплат|аванс|заробітн/,'зарплат'],[/подработ|підробіт|фриланс|фріланс|халтур|шабашк/,'подработ'],[/кэшб|кешб|процент|відсот|депозит/,'кэшб'],[/подар/,'подар']]};
+const stem=w=>w.length>5?w.slice(0,w.length>7?6:5):w;
+function vCat(kind,txt){const l=C.filter(c=>c.kind===kind);
+  for(const c of l){const ws=c.name.toLowerCase().split(/[^a-zа-яёіїєґ0-9]+/).filter(w=>w.length>=4&&!/^прочи/.test(w));if(ws.some(w=>txt.includes(stem(w))))return c}
+  for(const[re,key]of VSYN[kind]||[])if(re.test(txt)){const c=l.find(x=>x.name.toLowerCase().startsWith(key))||l.find(x=>x.name.toLowerCase().includes(key));if(c)return c}
+  return l.find(x=>/^проч/i.test(x.name))||l[0]}
+function vAccIn(seg,cur){if(!seg)return null;let best=null,sc=0;
+  for(const a of A){const ws=a.name.toLowerCase().split(/[^a-zа-яёіїєґ0-9]+/).filter(w=>w.length>=3&&!['карта','карт','счёт','счет','card'].includes(w));const s=ws.filter(w=>seg.includes(stem(w))).length;if(s>sc){sc=s;best=a}}
+  if(best)return best;
+  const pick=t=>A.filter(a=>a.type===t).sort((x,y)=>(x.currency===cur?0:1)-(y.currency===cur?0:1))[0];
+  if(/наличн|налик|готівк|кэш|кеш\s|cash/.test(seg))return pick('cash');
+  if(/карт|card/.test(seg))return pick('card');return null}
+function vParse(raw){const t0=' '+raw.toLowerCase().replace(/ё/g,'е')+' ',t=t0.replace(/[^a-zа-яіїєґ0-9€$.,]+/g,' ').replace(/([^\d])[.,]/g,'$1 ');const o={raw:raw.trim()};
+  o.type=/перевод|переказ|перевел|переклав|\sснял|\sзняв|пополнил|поповнив/.test(t)?'transfer':/доход|дохід|зарплат|аванс|получил|отримав|заработ|заробив|пришл|прийшл|надійш|поступ|кэшб|кешб|подработ|фриланс|вернули|повернули/.test(t)?'income':'expense';
+  let m=t.match(/\d{1,3}(?:[  ]\d{3})+(?:[.,]\d{1,2})?|\d+(?:[.,]\d{1,2})?/),amt=0;
+  if(m){amt=parseFloat(m[0].replace(/[  ]/g,'').replace(',','.'));const after=t.slice(m.index+m[0].length);if(/^\s*(тыс|тис|k\b|к\b)/.test(after))amt*=1000}
+  else if(/полтор[аы]\s*(тыс|тис)/.test(t))amt=1500;else if(/(тысяч|тисяч)/.test(t))amt=1000;
+  o.amount=Math.round(amt*100)/100;
+  o.cur=/евро|euro|€|\beur/.test(t)?'EUR':/доллар|долар|бакс|usd|\$/.test(t)?'USD':/злот|pln/.test(t)?'PLN':/грн|гривн|гривен|uah/.test(t)?'UAH':'';
+  const d=new Date();if(/позавчера|позавчора/.test(t))d.setDate(d.getDate()-2);else if(/вчера|вчора/.test(t))d.setDate(d.getDate()-1);
+  o.date=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+  let last='';try{last=localStorage.getItem('fb_vacc')||''}catch(e){}
+  if(o.type==='transfer'){const fm=t.match(/\s(?:с|со|з|із)\s+(.+?)(?=\s+на\s|$)/),tm=t.match(/\sна\s+(.+)$/);
+    let from=vAccIn(fm&&fm[1],o.cur),to=vAccIn(tm&&tm[1],o.cur);
+    if(!to&&/наличн|готівк/.test(t)&&!(fm&&/наличн|готівк/.test(fm[1])))to=A.find(a=>a.type==='cash');
+    if(!from)from=A.find(a=>a.type==='card'&&a!==to)||A.find(a=>a!==to);if(!to||to===from)to=A.find(a=>a!==from);
+    o.acc=from;o.to=to}
+  else{o.acc=vAccIn(t,o.cur)||(o.cur&&A.find(a=>a.currency===o.cur))||acc(last)||A.find(a=>a.type==='card')||A[0];o.cat=vCat(o.type,t)}
+  if(o.acc&&o.cur&&o.cur!==o.acc.currency){o.amount=conv(o.amount,o.cur,o.acc.currency);o.converted=o.cur}
+  return o}
+let vKind='expense',vRec=null,vLastId=null;
+function vSetKind(k){vKind=k;document.querySelectorAll('#vSeg button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));$('#vToW').hidden=k!=='transfer';$('#vCatW').hidden=k==='transfer';$('#vAccL').textContent=k==='transfer'?'Со счёта':'Счёт';
+  fillSel('#vCat',C.filter(c=>c.kind===(k==='income'?'income':'expense')));vLbl();$('#vSave').textContent={expense:'Сохранить расход',income:'Сохранить доход',transfer:'Сохранить перевод'}[k]}
+function vLbl(){$('#vAmtL').textContent='Сумма, '+CURS[curOf($('#vAcc').value)]}
+function vFill(o){fillSel('#vAcc',A);fillSel('#vTo',A);vSetKind(o.type);$('#vAmt').value=o.amount||'';$('#vDate').value=o.date;
+  if(o.acc)$('#vAcc').value=o.acc.id;if(o.to)$('#vTo').value=o.to.id;if(o.cat)$('#vCat').value=o.cat.id;$('#vNote').value=o.raw.charAt(0).toUpperCase()+o.raw.slice(1);vLbl();$('#vPrev').hidden=false}
+async function vSave(){if(!db||!canWrite)return msg('#vMsg','Нет доступа к записи',1);const amt=parseAmt($('#vAmt').value);if(!(amt>0))return msg('#vMsg','Не расслышал сумму — впишите её',1);
+  const o={type:vKind,amount:amt,accountId:$('#vAcc').value,date:$('#vDate').value||today(),note:$('#vNote').value.trim().slice(0,120),via:'voice'};
+  if(!o.accountId)return msg('#vMsg','Сначала добавьте счёт',1);
+  if(vKind==='transfer'){o.toAccountId=$('#vTo').value;if(!o.toAccountId||o.toAccountId===o.accountId)return msg('#vMsg','Выберите другой счёт для перевода',1);const fc=curOf(o.accountId),tc=curOf(o.toAccountId);if(fc!==tc)o.toAmount=conv(amt,fc,tc)}
+  else{o.categoryId=$('#vCat').value}
+  $('#vSave').disabled=true;
+  try{const r=await db.collection('tx').add({...o,currency:curOf(o.accountId),by:me||'',createdAt:Date.now()});vLastId=r&&r.id;try{localStorage.setItem('fb_vacc',o.accountId)}catch(e){}
+    const what=vKind==='transfer'?`перевод ${cm(amt,curOf(o.accountId))}`:`${vKind==='income'?'доход':'расход'} ${cm(amt,curOf(o.accountId))} · ${cat(o.categoryId)?.name||''}`;
+    $('#vMsg').className='msg';$('#vMsg').innerHTML=`Записано: ${esc(what)}`+(vLastId?' <button type="button" class="undo" id="vUndo">Отменить</button>':'');$('#vPrev').hidden=true;$('#vText').textContent='';$('#vInput').value=''}
+  catch(e){msg('#vMsg','Не удалось сохранить, попробуйте ещё раз',1)}finally{$('#vSave').disabled=false}}
+function vHandle(txt){if(!txt.trim())return;const o=vParse(txt);vFill(o);
+  if(!o.amount){$('#vStat').textContent='Сумму не расслышал — впишите её или скажите ещё раз';return}
+  $('#vStat').textContent=o.converted?`Сумма пересчитана из ${o.converted} по курсу`:'Проверьте и сохраните';
+  if($('#vAuto').checked)vSave()}
+function vStart(){if(!SR){$('#vStat').textContent='Этот браузер не распознаёт речь. Откройте сайт в Chrome или Safari — или нажмите микрофон на клавиатуре телефона и надиктуйте в поле ниже.';$('#vInput').focus();return}
+  try{vRec&&vRec.abort()}catch(e){}
+  vRec=new SR();vRec.lang=$('#vLang').value;vRec.interimResults=true;vRec.continuous=false;vRec.maxAlternatives=1;
+  vRec.onresult=e=>{let txt='',fin=false;for(const r of e.results){txt+=r[0].transcript;fin=r.isFinal}$('#vText').textContent=txt;if(fin)vHandle(txt)};
+  vRec.onerror=e=>{$('#vStat').textContent=e.error==='not-allowed'||e.error==='service-not-allowed'?'Нет доступа к микрофону — разрешите его в настройках браузера для этого сайта':e.error==='no-speech'?'Ничего не услышал — нажмите на микрофон и попробуйте ещё раз':'Не получилось распознать ('+e.error+') — попробуйте ещё раз'};
+  vRec.onend=()=>$('#vMic').classList.remove('on');
+  try{vRec.start();$('#vMic').classList.add('on');$('#vStat').textContent='Слушаю… Скажите: что, сколько и откуда платили';$('#vMsg').textContent=''}catch(e){$('#vStat').textContent='Нажмите на микрофон, чтобы начать'}}
+function vOpen(auto){if(!$('#login').hidden)return;$('#vSheet').hidden=false;$('#vPrev').hidden=true;$('#vText').textContent='';$('#vMsg').textContent='';if(auto)vStart();else $('#vMic').focus()}
+function vClose(){try{vRec&&vRec.abort()}catch(e){}$('#vSheet').hidden=true;if(location.hash==='#zapis')history.replaceState(null,'','#obzor')}
+try{$('#vLang').value=localStorage.getItem('fb_vlang')||'ru-RU';$('#vAuto').checked=localStorage.getItem('fb_vauto')==='1'}catch(e){}
+$('#vLang').addEventListener('change',()=>{try{localStorage.setItem('fb_vlang',$('#vLang').value)}catch(e){}});
+$('#vAuto').addEventListener('change',()=>{try{localStorage.setItem('fb_vauto',$('#vAuto').checked?'1':'0')}catch(e){}});
+$('#vFab').addEventListener('click',()=>vOpen(true));$('#vMic').addEventListener('click',vStart);$('#vClose').addEventListener('click',vClose);
+$('#vSheet').addEventListener('click',e=>{if(e.target.id==='vSheet')vClose()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#vSheet').hidden)vClose()});
+$('#vSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)vSetKind(b.dataset.k)});$('#vAcc').addEventListener('change',vLbl);
+$('#vInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();vHandle($('#vInput').value)}});
+$('#vInput').addEventListener('change',()=>vHandle($('#vInput').value));
+$('#vSave').addEventListener('click',vSave);
+$('#vMsg').addEventListener('click',async e=>{if(e.target.id!=='vUndo'||!vLastId)return;try{await db.collection('tx').doc(vLastId).delete();msg('#vMsg','Запись отменена');vLastId=null}catch(err){msg('#vMsg','Не удалось отменить',1)}});
+addEventListener('hashchange',()=>{if(location.hash==='#zapis')vOpen(true)});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
+window.__vParse=vParse;
 $('#rNbu').hidden=false;
 let monoT;
 async function monoStatus(){clearTimeout(monoT);try{const s=await api('GET','/api/mono'),st=$('#mStat');
