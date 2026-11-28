@@ -162,5 +162,5 @@ module.exports = function createMono({ store, password }) {
     setTimeout(() => sync(3).catch(e => say('Ошибка: ' + e.message)), 2000);
   }
 
-  return { hookPath, status, sync, handleWebhook, learn, start, configured: () => tokens.length > 0, etaSec: () => Math.round(GAP / 1000) * (tokens.length * 3 + 1) };
+  return { mccName: mccCategoryName, hookPath, status, sync, handleWebhook, learn, start, configured: () => tokens.length > 0, etaSec: () => Math.round(GAP / 1000) * (tokens.length * 3 + 1) };
 };

@@ -64,6 +64,13 @@ if (process.env.DATABASE_URL) {
     },
     async del(col, id) { await pool.query('DELETE FROM docs WHERE col=$1 AND id=$2', [col, id]); },
     async get(col, id) { const { rows } = await pool.query('SELECT data FROM docs WHERE col=$1 AND id=$2', [col, id]); return rows[0] ? rows[0].data : null; },
+    async putMany(col, entries) {
+      for (let i = 0; i < entries.length; i += 400) {
+        const part = entries.slice(i, i + 400), vals = [], args = [];
+        part.forEach(([id, d], j) => { vals.push(`($${j * 3 + 1},$${j * 3 + 2},$${j * 3 + 3})`); args.push(col, id, d); });
+        await pool.query(`INSERT INTO docs (col, id, data) VALUES ${vals.join(',')} ON CONFLICT (col, id) DO UPDATE SET data = EXCLUDED.data, updated_at = now()`, args);
+      }
+    },
   };
 } else {
   const FILE = path.join(__dirname, 'data.json');
@@ -84,6 +91,7 @@ if (process.env.DATABASE_URL) {
     async put(col, id, d) { data[col][id] = d; flush(); },
     async del(col, id) { delete data[col][id]; flush(); },
     async get(col, id) { return data[col] && data[col][id] ? JSON.parse(JSON.stringify(data[col][id])) : null; },
+    async putMany(col, entries) { for (const [id, d] of entries) data[col][id] = d; flush(); },
   };
 }
 
@@ -121,10 +129,10 @@ function send(res, code, body, type = 'application/json; charset=utf-8') {
   res.writeHead(code, { 'Content-Type': type, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
   res.end(typeof body === 'string' || Buffer.isBuffer(body) ? body : JSON.stringify(body));
 }
-function readBody(req) {
+function readBody(req, limit = 1e5) {
   return new Promise((resolve, reject) => {
     let s = '';
-    req.on('data', c => { s += c; if (s.length > 1e5) { reject(new Error('too big')); req.destroy(); } });
+    req.on('data', c => { s += c; if (s.length > limit) { reject(new Error('too big')); req.destroy(); } });
     req.on('end', () => { try { resolve(s ? JSON.parse(s) : {}); } catch (e) { reject(e); } });
   });
 }
@@ -165,6 +173,26 @@ const server = http.createServer(async (req, res) => {
         mono.sync(Math.max(1, Math.min(31, +b.days || 31))).catch(e => console.error(e));
         return send(res, 202, { started: true, etaSec: mono.etaSec() });
       }
+    }
+    if (req.method === 'POST' && col === 'tx' && id === 'bulk') {
+      const b = await readBody(req, 8e6);
+      const items = Array.isArray(b.items) ? b.items.slice(0, 5000) : [];
+      const all = await store.all();
+      const entries = [];
+      let bad = 0;
+      for (const it of items) {
+        if (it && it.mcc && !it.categoryId && it.type === 'expense') {
+          const n = mono.mccName(+it.mcc);
+          const c = all.categories.find(x => x.kind === 'expense' && x.name === n) || all.categories.find(x => x.kind === 'expense' && /^Прочие/.test(x.name));
+          if (c) it.categoryId = c.id;
+        }
+        const d = it && clean('tx', it);
+        if (!d || d.type === 'transfer') { bad++; continue; }
+        d.via = 'import'; d.mcc = +it.mcc || 0;
+        entries.push([crypto.randomUUID(), d]);
+      }
+      await store.putMany('tx', entries);
+      return send(res, 200, { added: entries.length, bad });
     }
     if (!COLS.includes(col)) return send(res, 404, { error: 'not found' });
     if (req.method === 'PATCH' && (col === 'accounts' || col === 'categories') && id) {
