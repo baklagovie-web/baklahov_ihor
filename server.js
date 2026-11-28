@@ -7,7 +7,8 @@ const crypto = require('crypto');
 
 const PORT = process.env.PORT || 3000;
 const PASSWORD = process.env.FAMILY_PASSWORD || '';
-const COLS = ['accounts', 'categories', 'tx'];
+const COLS = ['accounts', 'categories', 'tx', 'plans', 'settings'];
+const CURS = ['UAH', 'EUR', 'USD', 'PLN'];
 const INDEX = fs.readFileSync(path.join(__dirname, 'public', 'index.html'));
 
 const DEFAULTS = {
@@ -22,6 +23,7 @@ const DEFAULTS = {
   ].map((name, i) => ['e' + String(i + 1).padStart(2, '0'), { name, kind: 'expense', order: i + 1 }])
     .concat(['Зарплата', 'Подработка', 'Кэшбэк и проценты', 'Подарки', 'Прочие доходы']
       .map((name, i) => ['i' + String(i + 1).padStart(2, '0'), { name, kind: 'income', order: 20 + i }])),
+  settings: [['rates', { UAH: 1, EUR: 51.7, USD: 44.5, PLN: 12, source: 'default', updatedAt: 0 }]],
 };
 
 // ---------- хранилище ----------
@@ -38,12 +40,14 @@ if (process.env.DATABASE_URL) {
       await pool.query(`CREATE TABLE IF NOT EXISTS docs (
         col TEXT NOT NULL, id TEXT NOT NULL, data JSONB NOT NULL,
         updated_at TIMESTAMPTZ NOT NULL DEFAULT now(), PRIMARY KEY (col, id))`);
-      const { rows } = await pool.query('SELECT count(*)::int AS n FROM docs');
-      if (rows[0].n === 0) for (const col of Object.keys(DEFAULTS)) for (const [id, d] of DEFAULTS[col]) await this.put(col, id, d);
+      for (const col of Object.keys(DEFAULTS)) {
+        const { rows } = await pool.query('SELECT count(*)::int AS n FROM docs WHERE col=$1', [col]);
+        if (rows[0].n === 0) for (const [id, d] of DEFAULTS[col]) await this.put(col, id, d);
+      }
     },
     async all() {
       const { rows } = await pool.query('SELECT col, id, data FROM docs');
-      const out = { accounts: [], categories: [], tx: [] };
+      const out = Object.fromEntries(COLS.map(c => [c, []]));
       for (const r of rows) if (out[r.col]) out[r.col].push({ id: r.id, ...r.data });
       return out;
     },
@@ -60,7 +64,9 @@ if (process.env.DATABASE_URL) {
   store = {
     async init() {
       if (fs.existsSync(FILE)) data = JSON.parse(fs.readFileSync(FILE, 'utf8'));
-      else { for (const col of Object.keys(DEFAULTS)) for (const [id, d] of DEFAULTS[col]) data[col][id] = d; flush(); }
+      for (const c of COLS) data[c] = data[c] || {};
+      for (const col of Object.keys(DEFAULTS)) if (!Object.keys(data[col]).length) for (const [id, d] of DEFAULTS[col]) data[col][id] = d;
+      flush();
     },
     async all() {
       const out = {};
@@ -76,7 +82,16 @@ if (process.env.DATABASE_URL) {
 const str = (v, max) => String(v ?? '').slice(0, max);
 const num = v => (Number.isFinite(+v) ? Math.round(+v * 100) / 100 : 0);
 function clean(col, b) {
-  if (col === 'accounts') return { name: str(b.name, 40) || 'Счёт', type: b.type === 'cash' ? 'cash' : 'card', initial: num(b.initial), order: num(b.order) || Date.now() };
+  if (col === 'accounts') return { name: str(b.name, 40) || 'Счёт', type: b.type === 'cash' ? 'cash' : 'card', currency: CURS.includes(b.currency) ? b.currency : 'UAH', initial: num(b.initial), order: num(b.order) || Date.now() };
+  if (col === 'plans') {
+    if (!/^\d{4}-\d\d$/.test(b.month) || !b.categoryId) return null;
+    return { month: b.month, categoryId: str(b.categoryId, 64), amount: Math.abs(num(b.amount)) };
+  }
+  if (col === 'settings') {
+    const r = { UAH: 1, source: str(b.source, 20), date: str(b.date, 20), updatedAt: num(b.updatedAt) || Date.now() };
+    for (const c of ['EUR', 'USD', 'PLN']) { const v = num(b[c]); if (!(v > 0)) return null; r[c] = v; }
+    return r;
+  }
   if (col === 'categories') return { name: str(b.name, 40) || 'Категория', kind: b.kind === 'income' ? 'income' : 'expense', order: num(b.order) || Date.now() };
   const type = ['income', 'expense', 'transfer'].includes(b.type) ? b.type : null;
   const amount = Math.abs(num(b.amount));
@@ -85,6 +100,7 @@ function clean(col, b) {
   return {
     type, amount, date, accountId: str(b.accountId, 64), toAccountId: str(b.toAccountId, 64), categoryId: str(b.categoryId, 64),
     note: str(b.note, 120), by: str(b.by, 40), via: str(b.via, 10), createdAt: num(b.createdAt) || Date.now(),
+    toAmount: Math.abs(num(b.toAmount)), currency: CURS.includes(b.currency) ? b.currency : '',
   };
 }
 
@@ -114,6 +130,16 @@ const server = http.createServer(async (req, res) => {
 
     const [, , col, id] = p.split('/');
     if (req.method === 'GET' && col === 'state') return send(res, 200, await store.all());
+    if (req.method === 'GET' && col === 'nbu') {
+      try {
+        const r = await fetch('https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?json', { signal: AbortSignal.timeout(8000) });
+        const list = await r.json();
+        const out = {};
+        for (const x of list) if (['EUR', 'USD', 'PLN'].includes(x.cc)) { out[x.cc] = Math.round(x.rate * 10000) / 10000; out.date = x.exchangedate; }
+        if (!out.EUR || !out.USD || !out.PLN) throw new Error('нет данных');
+        return send(res, 200, out);
+      } catch (e) { return send(res, 502, { error: 'сайт НБУ не ответил' }); }
+    }
     if (!COLS.includes(col)) return send(res, 404, { error: 'not found' });
     if (req.method === 'POST' && !id) {
       const d = clean(col, await readBody(req));
@@ -122,8 +148,16 @@ const server = http.createServer(async (req, res) => {
       await store.put(col, newId, d);
       return send(res, 201, { id: newId, ...d });
     }
+    if (req.method === 'PUT' && id && (col === 'plans' || col === 'settings')) {
+      if (!/^[\w.:@+~-]{1,120}$/.test(id) || (col === 'settings' && id !== 'rates')) return send(res, 400, { error: 'Неверный id' });
+      const d = clean(col, await readBody(req));
+      if (!d) return send(res, 400, { error: 'Неверные данные' });
+      await store.put(col, id, d);
+      return send(res, 200, { id, ...d });
+    }
     if (req.method === 'DELETE' && id) {
-      if (col !== 'tx') {
+      if (col === 'settings') return send(res, 405, { error: 'method not allowed' });
+      if (col === 'accounts' || col === 'categories') {
         const all = await store.all();
         const used = all.tx.some(t => t.accountId === id || t.toAccountId === id || t.categoryId === id);
         if (used) return send(res, 409, { error: 'Есть операции' });
