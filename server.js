@@ -113,7 +113,7 @@ function clean(col, b) {
     for (const c of ['EUR', 'USD', 'PLN']) { const v = num(b[c]); if (!(v > 0)) return null; r[c] = v; }
     return r;
   }
-  if (col === 'categories') return { name: str(b.name, 40) || 'Категория', kind: b.kind === 'income' ? 'income' : 'expense', order: num(b.order) || Date.now(), icon: str(b.icon, 16) };
+  if (col === 'categories') return { name: str(b.name, 60) || 'Категория', kind: b.kind === 'income' ? 'income' : 'expense', order: num(b.order) || Date.now(), icon: str(b.icon, 16) };
   const type = ['income', 'expense', 'transfer'].includes(b.type) ? b.type : null;
   const amount = Math.abs(num(b.amount));
   const date = /^\d{4}-\d\d-\d\d$/.test(b.date) ? b.date : null;
@@ -203,7 +203,7 @@ const server = http.createServer(async (req, res) => {
       const b = await readBody(req);
       const cur = await store.get(col, id);
       if (!cur) return send(res, 404, { error: 'Не найдено' });
-      if (b.name !== undefined) cur.name = str(b.name, 40).trim() || cur.name;
+      if (b.name !== undefined) cur.name = str(b.name, col === 'categories' ? 60 : 40).trim() || cur.name;
       if (b.order !== undefined) cur.order = num(b.order);
       if (b.icon !== undefined) cur.icon = str(b.icon, 16);
       if (col === 'accounts') {

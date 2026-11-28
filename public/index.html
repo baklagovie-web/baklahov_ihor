@@ -98,7 +98,7 @@ tfoot td{font-weight:800;border-top:2px solid var(--line)}td.num small{display:b
 .pin{width:7.5em;min-height:38px;text-align:right;padding:0 10px;border-radius:10px;font-weight:700}
 .pn{font-weight:700}.pb{height:6px;background:var(--soft);border-radius:3px;margin-top:6px;overflow:hidden}.pb i{display:block;height:100%;border-radius:3px}
 .pg{grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr))}
-.tcat{min-height:36px;font-size:14px;padding:0 8px;width:auto;max-width:14em;background:transparent;border:1px solid var(--line);font-weight:600}
+.tcat{min-height:36px;font-size:14px;padding:0 8px;width:100%;max-width:100%;background:transparent;border:1px solid var(--line);font-weight:600}
 .tag{display:inline-block;font-size:11px;font-weight:800;background:var(--ink);color:var(--bg);border-radius:6px;padding:1px 6px;margin-right:4px;vertical-align:1px}
 .mlog{list-style:none;margin:8px 0 0;padding:0;font-size:12px;color:var(--mute);font-family:ui-monospace,monospace}.mlog li{padding:2px 0}
 .nav{flex-basis:100%;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:2px -4px 0;padding:2px 4px}.nav::-webkit-scrollbar{display:none}
@@ -111,7 +111,7 @@ tfoot td{font-weight:800;border-top:2px solid var(--line)}td.num small{display:b
 .legend .lg{display:grid;grid-template-columns:12px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:6px 0;font-size:14px;font-weight:600;border-bottom:1px solid var(--line)}.legend .lg:last-child{border:0}
 .legend i{width:12px;height:12px;border-radius:4px}.legend b{font-weight:800}.legend small{color:var(--mute);white-space:nowrap;min-width:6.5em;text-align:right}
 .ed input,.ed select{min-height:40px;font-size:15px;font-weight:600}.ed td{vertical-align:middle}.ed .einum{text-align:right;max-width:9em;margin-left:auto}
-.cl{list-style:none;margin:0;padding:0}.cl li{display:grid;grid-template-columns:40px minmax(0,1fr) auto auto auto auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.cl{list-style:none;margin:0;padding:0}.cl li{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
 .cl li>i{width:12px;height:12px;border-radius:4px}.cl input{min-height:40px;font-weight:700}.cl small{color:var(--mute);font-size:12px;white-space:nowrap}
 .cl .mv{width:36px;min-height:36px;padding:0;border-radius:10px;font-size:14px}.cl .x{min-height:36px;padding:0 10px;font-size:13px;border-radius:10px}
 .fab{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:6;width:64px;height:64px;min-height:64px;border-radius:50%;padding:0;display:grid;place-items:center;background:linear-gradient(135deg,#34d399,#0f9f6e);color:#fff;box-shadow:0 14px 30px -8px rgb(15 159 110/.55)}
@@ -164,8 +164,12 @@ tr.flash td{background:color-mix(in srgb,var(--acc) 22%,transparent)!important}
 .dl small{display:block;color:var(--mute);font-size:12px;font-weight:600}.dl b{white-space:nowrap}.dl .x{min-height:34px;padding:0 10px;font-size:13px;border-radius:10px}
 #dSeg{flex-wrap:wrap}#dSeg button{min-width:calc(50% - 4px)}
 .thb{width:48px;height:48px;min-height:48px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);color:var(--ink)}
+.cl textarea{display:block;width:100%;resize:none;overflow:hidden;min-height:40px;padding:9px 12px;line-height:1.35;font:inherit;font-size:16px;font-weight:700;color:var(--ink);border-radius:12px;border:1px solid transparent;background:var(--soft);field-sizing:content;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal}
+.cl textarea:focus{background:var(--panel);border-color:var(--acc);outline:none}.cl li{align-items:start}.cl li>*{align-self:center}
+.legend .lg span,.pn,.qc,.dl span{overflow-wrap:break-word;hyphens:auto}.sr .tt,.sr .mt{white-space:normal;overflow-wrap:break-word}
+.cc{display:flex;gap:8px;align-items:center}
 .rates{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}.rbtn{display:flex;gap:8px;flex-wrap:wrap}.rbtn .go{width:auto;flex:1}.rbtn #rNbu{margin-top:18px;min-height:52px;border-radius:16px}
-@media(max-width:600px){.pie{grid-template-columns:minmax(0,1fr)}.pie svg{max-width:200px}.cl li{grid-template-columns:40px minmax(0,1fr) auto auto auto}.cl li small{display:none}.pin{width:5em;padding:0 6px}.box{padding:16px}.plan table{font-size:13px}.box th,.box td{padding-inline:4px}.row{grid-template-columns:minmax(0,1fr)}.bars .r{grid-template-columns:minmax(0,7em) minmax(0,1fr) auto}.month b{min-width:7em}
+@media(max-width:600px){.pie{grid-template-columns:minmax(0,1fr)}.pie svg{max-width:200px}.cl li{grid-template-columns:40px minmax(0,1fr)}.cl li .cc{grid-column:2;justify-content:flex-end}.pin{width:5em;padding:0 6px}.box{padding:16px}.plan table{font-size:13px}.box th,.box td{padding-inline:4px}.row{grid-template-columns:minmax(0,1fr)}.bars .r{grid-template-columns:minmax(0,7em) minmax(0,1fr) auto}.month b{min-width:7em}
 table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding:10px 12px;border-top:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute);font-weight:600}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:no-preference){.bars .tr i{transition:width .5s cubic-bezier(.2,.8,.2,1)}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
@@ -292,9 +296,9 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding:10
   <h2>Категории</h2>
   <div class="grid2">
     <div class="box"><h3>Категории расходов</h3><ul class="cl" id="catEdE"></ul>
-      <form class="add c" data-kind="expense"><label>Новая категория расходов<input maxlength="40" placeholder="Например, Спорт"></label><button>Добавить</button></form></div>
+      <form class="add c" data-kind="expense"><label>Новая категория расходов<input maxlength="60" placeholder="Например, Спорт"></label><button>Добавить</button></form></div>
     <div class="box"><h3>Категории доходов</h3><ul class="cl" id="catEdI"></ul>
-      <form class="add c" data-kind="income"><label>Новая категория доходов<input maxlength="40" placeholder="Например, Аренда"></label><button>Добавить</button></form></div>
+      <form class="add c" data-kind="income"><label>Новая категория доходов<input maxlength="60" placeholder="Например, Аренда"></label><button>Добавить</button></form></div>
   </div>
   <p class="msg" id="catMsg"></p>
   <p class="note">Переименуйте категорию прямо в поле и нажмите Enter. Стрелками меняется порядок — он же порядок в списках и цвет на диаграммах. Удалить можно категорию без операций.</p>
@@ -494,7 +498,7 @@ function render(){
   const shown=days.slice(0,end).reverse();
   $('#dayT tbody').innerHTML=shown.length?shown.map(x=>`<tr><td>${dlabel(x.ds)}</td><td class="num ${x.inc?'inc':''}">${x.inc?'+'+money(x.inc):'—'}</td><td class="num ${x.out?'exp':''}">${x.out?'−'+money(x.out):'—'}</td><td class="num ${x.bal<0?'neg':''}"><b>${money(x.bal)}</b></td></tr>`).join(''):'<tr><td colspan="4" class="empty">Этот месяц ещё не начался.</td></tr>';
   // settings
-  renderAccEd(asOf);renderCatEd();renderSavDebt();
+  renderAccEd(asOf);renderCatEd();requestAnimationFrame(()=>document.querySelectorAll('.cl textarea').forEach(fitTA));renderSavDebt();
   renderPlan(mT);renderRates();updLabels();if(!$('#sSheet').hidden)sRun();
   drawAll();
 }
@@ -531,14 +535,15 @@ function donut(el,rows,sum,lbl){const R=78,CI=2*Math.PI*R;let off=0,arcs='';
   for(const[cid,v]of rows){const c=cat(cid),len=v/sum*CI,gap=rows.length>1?Math.min(2,len*.3):0;
     arcs+=`<circle cx="100" cy="100" r="${R}" fill="none" stroke="${catColor(c)}" stroke-width="26" stroke-dasharray="${Math.max(len-gap,.01).toFixed(2)} ${CI.toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 100 100)"><title>${esc(c?.name||'Без категории')}: ${money(v)} (${pctS(v,sum)})</title></circle>`;off+=len}
   el.innerHTML=`<circle cx="100" cy="100" r="${R}" fill="none" style="stroke:var(--soft)" stroke-width="26"/>${arcs}<text class="pc1" x="100" y="94" text-anchor="middle">${rows.length?'Всего '+lbl:'Нет данных'}</text>${rows.length?`<text class="pc2" x="100" y="118" text-anchor="middle">${sum<1e5?money(sum):short(sum)+' ₴'}</text>`:''}`}
-function busy(sel){const a=document.activeElement;return a&&a.closest&&a.closest(sel)&&/INPUT|SELECT/.test(a.tagName)}
+function busy(sel){const a=document.activeElement;return a&&a.closest&&a.closest(sel)&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)}
+function fitTA(el){el.style.height='auto';el.style.height=el.scrollHeight+'px'}
 function renderAccEd(asOf){if(busy('#accEd'))return;const w=canWrite&&db?'':'disabled';
   $('#accEd tbody').innerHTML=A.map(a=>{const used=T.some(t=>t.accountId===a.id||t.toAccountId===a.id),b=accBal(a,asOf);
     return `<tr data-acc="${esc(a.id)}"><td><div class="nm"><button class="ico" type="button" data-icon-acc="${esc(a.id)}" aria-label="Значок счёта" ${w}>${accIcon(a)}</button><input data-f="name" maxlength="40" value="${esc(a.name)}" aria-label="Название" ${w}></div></td><td><select data-f="type" aria-label="Тип" ${w}>${Object.entries(TYPES).map(([k,v])=>`<option value="${k}" ${a.type===k?'selected':''}>${v}</option>`).join('')}</select></td><td><select data-f="currency" aria-label="Валюта" ${used||w?'disabled title="Есть операции"':''}>${CURL.map(c=>`<option value="${c}" ${a.currency===c?'selected':''}>${CURS[c]} ${c}</option>`).join('')}</select></td><td class="num"><input class="einum" data-f="initial" inputmode="decimal" value="${+a.initial||0}" aria-label="Начальный остаток" ${w}></td><td class="num ${b<0?'neg':''}">${cm(b,a.currency)}</td><td class="num">${w?'':`<button class="x" type="button" data-dacc="${esc(a.id)}" ${used?'disabled title="Есть операции"':''}>Удалить</button>`}</td></tr>`}).join('')||'<tr><td colspan="6" class="empty">Счетов пока нет — добавьте первый ниже.</td></tr>'}
 function renderCatEd(){if(busy('.cl'))return;const w=canWrite&&db?'':'disabled';
   for(const[k,id]of[['expense','#catEdE'],['income','#catEdI']]){const l=C.filter(c=>c.kind===k);
     $(id).innerHTML=l.map((c,i)=>{const n=T.filter(t=>t.categoryId===c.id).length;
-      return `<li><button class="ico" type="button" data-icon-cat="${esc(c.id)}" style="--c:${catColor(c)}" aria-label="Значок категории" ${w}>${catIcon(c)}</button><input data-cat="${esc(c.id)}" maxlength="40" value="${esc(c.name)}" aria-label="Название категории" ${w}><small>${n} опер.</small><button class="mv" type="button" data-mv="-1" data-id="${esc(c.id)}" aria-label="Выше" ${i===0||w?'disabled':''}>▲</button><button class="mv" type="button" data-mv="1" data-id="${esc(c.id)}" aria-label="Ниже" ${i===l.length-1||w?'disabled':''}>▼</button>${w?'':`<button class="x" type="button" data-dcat="${esc(c.id)}" ${n?'disabled title="Есть операции"':''}>Удалить</button>`}</li>`}).join('')||'<li class="empty">Категорий нет</li>'}}
+      return `<li><button class="ico" type="button" data-icon-cat="${esc(c.id)}" style="--c:${catColor(c)}" aria-label="Значок категории" ${w}>${catIcon(c)}</button><textarea data-cat="${esc(c.id)}" maxlength="60" rows="1" aria-label="Название категории" ${w}>${esc(c.name)}</textarea><span class="cc"><small>${n} опер.</small><button class="mv" type="button" data-mv="-1" data-id="${esc(c.id)}" aria-label="Выше" ${i===0||w?'disabled':''}>▲</button><button class="mv" type="button" data-mv="1" data-id="${esc(c.id)}" aria-label="Ниже" ${i===l.length-1||w?'disabled':''}>▼</button>${w?'':`<button class="x" type="button" data-dcat="${esc(c.id)}" ${n?'disabled title="Есть операции"':''}>Удалить</button>`}</span></li>`}).join('')||'<li class="empty">Категорий нет</li>'}}
 function showTab(){const h=location.hash.slice(1),t=TABS.includes(h)?h:h==='chek'?'operacii':'obzor';if(h==='chek')setTimeout(()=>$('#rFile').closest('.box').scrollIntoView({block:'center'}),50);
   document.querySelectorAll('[data-tab]').forEach(e=>e.hidden=e.dataset.tab!==t);
   document.querySelectorAll('.nav a').forEach(a=>{const on=a.getAttribute('href')==='#'+t;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
@@ -712,8 +717,8 @@ document.querySelectorAll('form[data-kind]').forEach(fm=>fm.addEventListener('su
 async function upd(col,id,data,mid){try{await db.collection(col).doc(id).update(data);msg(mid,'Сохранено')}catch(err){msg(mid,err?.message||'Не удалось сохранить',1)}finally{render()}}
 document.addEventListener('change',e=>{if(!db||!canWrite)return;const el=e.target;
   const tr=el.closest('tr[data-acc]');if(tr&&el.dataset.f){let v=el.value;if(el.dataset.f==='initial'){v=parseAmt(v);if(isNaN(v))v=0}if(el.dataset.f==='name'){v=v.trim();if(!v){render();return}}upd('accounts',tr.dataset.acc,{[el.dataset.f]:v},'#accMsg');return}
-  if(el.dataset.cat){const v=el.value.trim();if(!v){render();return}upd('categories',el.dataset.cat,{name:v},'#catMsg')}});
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.closest?.('#accEd')||e.target.dataset?.cat)&&e.target.tagName==='INPUT'){e.preventDefault();e.target.blur()}});
+  if(el.dataset.cat){const v=el.value.replace(/\s+/g,' ').trim();if(!v){render();return}upd('categories',el.dataset.cat,{name:v},'#catMsg')}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.closest?.('#accEd')||e.target.dataset?.cat)&&/INPUT|TEXTAREA/.test(e.target.tagName)){e.preventDefault();e.target.blur()}});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-mv]');if(!b||!db||!canWrite)return;const c=cat(b.dataset.id);if(!c)return;
   const l=C.filter(x=>x.kind===c.kind),i=l.indexOf(c),j=i+(+b.dataset.mv),o=l[j];if(!o)return;
   const oa=c.order||i,ob=o.order||j,na=oa===ob?ob+(+b.dataset.mv):ob;b.disabled=true;
@@ -745,6 +750,7 @@ $('#thBtn').addEventListener('click',()=>{const o=['auto','light','dark'],n=o[(o
 $('#thSeg').addEventListener('click',e=>{const b=e.target.closest('[data-th]');if(b)applyTheme(b.dataset.th,true)});
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>{if(getTheme()==='auto')applyTheme('auto')});
 applyTheme(getTheme());
+document.addEventListener('input',e=>{if(e.target.matches?.('.cl textarea'))fitTA(e.target)});addEventListener('hashchange',()=>requestAnimationFrame(()=>document.querySelectorAll('.cl textarea').forEach(fitTA)));addEventListener('resize',()=>document.querySelectorAll('.cl textarea').forEach(fitTA));
 $('#sOpen').addEventListener('click',sOpen);$('#sClose').addEventListener('click',sClose);$('#sSheet').addEventListener('click',e=>{if(e.target.id==='sSheet')sClose();const b=e.target.closest('[data-go]');if(b)sGo(b.dataset.go)});
 let sT;$('#sQ').addEventListener('input',()=>{clearTimeout(sT);sT=setTimeout(sRun,120)});['#sType','#sAcc','#sPer'].forEach(x=>$(x).addEventListener('change',sRun));
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();sOpen()}else if(e.key==='Escape'&&!$('#sSheet').hidden)sClose();else if(e.key==='Enter'&&e.target.id==='sQ'){const b=$('#sRes .sr');if(b)b.focus()}});
