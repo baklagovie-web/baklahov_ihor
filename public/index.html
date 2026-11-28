@@ -110,7 +110,7 @@ tfoot td{font-weight:800;border-top:2px solid var(--line)}td.num small{display:b
 .legend .lg{display:grid;grid-template-columns:12px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:6px 0;font-size:14px;font-weight:600;border-bottom:1px solid var(--line)}.legend .lg:last-child{border:0}
 .legend i{width:12px;height:12px;border-radius:4px}.legend b{font-weight:800}.legend small{color:var(--mute);white-space:nowrap;min-width:6.5em;text-align:right}
 .ed input,.ed select{min-height:40px;font-size:15px;font-weight:600}.ed td{vertical-align:middle}.ed .einum{text-align:right;max-width:9em;margin-left:auto}
-.cl{list-style:none;margin:0;padding:0}.cl li{display:grid;grid-template-columns:12px minmax(0,1fr) auto auto auto auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.cl{list-style:none;margin:0;padding:0}.cl li{display:grid;grid-template-columns:40px minmax(0,1fr) auto auto auto auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
 .cl li>i{width:12px;height:12px;border-radius:4px}.cl input{min-height:40px;font-weight:700}.cl small{color:var(--mute);font-size:12px;white-space:nowrap}
 .cl .mv{width:36px;min-height:36px;padding:0;border-radius:10px;font-size:14px}.cl .x{min-height:36px;padding:0 10px;font-size:13px;border-radius:10px}
 .fab{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:6;width:64px;height:64px;min-height:64px;border-radius:50%;padding:0;display:grid;place-items:center;background:linear-gradient(135deg,#34d399,#0f9f6e);color:#fff;box-shadow:0 14px 30px -8px rgb(15 159 110/.55)}
@@ -134,8 +134,14 @@ tfoot td{font-weight:800;border-top:2px solid var(--line)}td.num small{display:b
 .rbar{height:8px;background:var(--soft);border-radius:4px;overflow:hidden;margin:10px 0 4px}.rbar i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
 .rsrc{font-size:12px;color:var(--mute);margin:4px 0 0}.photo{display:grid;place-items:center;gap:4px;text-align:center;cursor:pointer;margin-top:12px}.photo input{position:absolute;opacity:0;width:1px;height:1px}
 details.rtxt summary{cursor:pointer;color:var(--mute);font-size:13px;margin-top:10px}details.rtxt pre{white-space:pre-wrap;font-size:12px;max-height:180px;overflow:auto;background:var(--soft);padding:10px;border-radius:10px}
+.ico{width:40px;height:40px;min-height:40px;padding:0;border-radius:12px;font-size:20px;line-height:1;display:grid;place-items:center;background:color-mix(in srgb,var(--c,#94a3b8) 18%,var(--soft));border:1px solid color-mix(in srgb,var(--c,#94a3b8) 35%,transparent)}
+.ico:hover{transform:scale(1.06)}.nm{display:flex;gap:8px;align-items:center}
+.acc .abig{position:absolute;right:16px;bottom:12px;font-size:30px;line-height:1;filter:drop-shadow(0 2px 4px rgb(0 0 0/.25))}.acc::after{display:none}
+.emo{position:fixed;z-index:20;width:min(92vw,340px);background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 20px 50px -10px rgb(0 0 0/.35);padding:10px;display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
+.emo button{min-height:36px;height:36px;padding:0;font-size:20px;background:transparent;border-radius:10px}.emo button:hover,.emo button.on{background:var(--soft)}
+.emo .eh{grid-column:1/-1;font-size:12px;font-weight:700;color:var(--mute);padding:2px 4px}
 .rates{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}.rbtn{display:flex;gap:8px;flex-wrap:wrap}.rbtn .go{width:auto;flex:1}.rbtn #rNbu{margin-top:18px;min-height:52px;border-radius:16px}
-@media(max-width:600px){.pie{grid-template-columns:minmax(0,1fr)}.pie svg{max-width:200px}.cl li{grid-template-columns:12px minmax(0,1fr) auto auto auto}.cl li small{display:none}.pin{width:5em;padding:0 6px}.box{padding:16px}.plan table{font-size:13px}.box th,.box td{padding-inline:4px}.row{grid-template-columns:minmax(0,1fr)}.bars .r{grid-template-columns:minmax(0,7em) minmax(0,1fr) auto}.month b{min-width:7em}
+@media(max-width:600px){.pie{grid-template-columns:minmax(0,1fr)}.pie svg{max-width:200px}.cl li{grid-template-columns:40px minmax(0,1fr) auto auto auto}.cl li small{display:none}.pin{width:5em;padding:0 6px}.box{padding:16px}.plan table{font-size:13px}.box th,.box td{padding-inline:4px}.row{grid-template-columns:minmax(0,1fr)}.bars .r{grid-template-columns:minmax(0,7em) minmax(0,1fr) auto}.month b{min-width:7em}
 table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding:10px 12px;border-top:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute);font-weight:600}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:no-preference){.bars .tr i{transition:width .5s cubic-bezier(.2,.8,.2,1)}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
@@ -344,6 +350,15 @@ const parseAmt=v=>Math.round(parseFloat(String(v).replace(/\s/g,'').replace(',',
 const TYPES={cash:'Наличные',card:'Карта'};
 const PAL_E=['#ff6b5e','#ffa94d','#fcc419','#69db7c','#38d9a9','#4dabf7','#748ffc','#b197fc','#f783ac','#a9e34b','#22b8cf','#ff8787','#94a3b8'];
 const PAL_I=['#12b886','#4dabf7','#fab005','#845ef7','#ff922b','#20c997','#94a3b8'];
+const ICON_RULES=[[/продукт|еда|їжа|супермаркет|бакале/,'🛒'],[/кафе|ресторан|доставк|кофе|кав/,'☕'],[/транспорт|авто|такси|бензин|машин|паливо/,'🚗'],[/коммунал|комунал|квартплат|свет|газ|жкх/,'💡'],[/связ|интернет|інтернет|телефон|мобил/,'📱'],
+  [/здоров|аптек|медиц|лікар|врач|лекарств/,'💊'],[/одежд|обув|одяг|взутт/,'👕'],[/дет|дитин|діт|школ|садик/,'🧸'],[/дом|быт|ремонт|мебел|побут|господар/,'🏠'],[/развлеч|розваг|кино|досуг|отдых|хобби|кіно/,'🎬'],[/подар|свят|праздн/,'🎁'],
+  [/спорт|фитнес|фітнес|тренаж/,'🏋️'],[/путеш|отпуск|подорож|туризм|відпуст/,'✈️'],[/живот|питом|кот|собак|тварин/,'🐶'],[/красот|космет|салон|стриж|краса/,'💄'],[/образов|курс|учеб|навчан|книг|освіт/,'📚'],[/кредит|долг|борг|ипотек|іпотек/,'🏦'],
+  [/налог|подат/,'🧾'],[/зарплат|заробіт|аванс/,'💼'],[/подработ|фриланс|підробіт|фріланс/,'💻'],[/кэшб|кешб|процент|депозит|відсот/,'💸'],[/инвест|дивиденд|акци|інвест/,'📈'],[/аренд|оренд/,'🔑'],[/пенси|пенсі/,'👴'],[/надходж|поступлен/,'📥']];
+const guessCatIcon=(n,k)=>{const s=String(n).toLowerCase();for(const[re,i]of ICON_RULES)if(re.test(s))return i;return k==='income'?'💰':'📦'};
+const guessAccIcon=a=>/копил|сбереж|накоп|скарбнич|заначк|депозит/i.test(a.name)?'🐷':a.bank==='mono'?'🐈‍⬛':a.type==='cash'?(a.currency==='EUR'?'💶':a.currency==='PLN'?'🪙':'💵'):'💳';
+const catIcon=c=>c?(c.icon||guessCatIcon(c.name,c.kind)):'❔',accIcon=a=>a?(a.icon||guessAccIcon(a)):'❔';
+const EMO_CAT=['🛒','🍎','🥖','🥩','🍷','☕','🍽️','🍕','🍔','🚗','⛽','🚕','🚌','🚇','✈️','🅿️','🔧','💡','🔥','💧','🏠','🛋️','🧹','🔨','📱','🌐','📺','💊','🏥','🦷','👕','👟','👗','👶','🧸','🎒','📚','🎓','🎬','🎮','🎵','🎟️','🏋️','⚽','🚴','🎁','💐','🐶','🐱','💄','💇','🧾','🏦','🔑','🚬','🍼','🧴','🛠️','🏖️','⛪','❤️','📦'],
+  EMO_INC=['💼','💻','💸','💰','📈','🎁','🔑','🏦','🪙','💵','👴','🏆','🤝','🧾','📥','🛍️'],EMO_ACC=['💳','💵','💶','💷','🪙','🏦','💰','🐷','👛','🏧','💎','🐈‍⬛','🟡','🟢','🔵','🔴'];
 const TABS=['obzor','operacii','plan','scheta','kategorii','import','nastroyki'];
 const CURS={UAH:'₴',EUR:'€',USD:'$',PLN:'zł'},CURL=Object.keys(CURS);
 const R={UAH:1,EUR:51.7,USD:44.5,PLN:12};let ratesMeta={};
@@ -365,7 +380,7 @@ const totalAt=ds=>A.reduce((s,a)=>s+uah(+a.initial||0,a.currency),0)+T.reduce((s
 
 function setSync(t,c){const s=$('#sync');s.textContent=t;s.className='sync '+(c||'')}
 function msg(id,t,err){const m=$(id);m.textContent=t;m.className='msg'+(err?' err':'')}
-function fillSel(sel,opts,first){const el=$(sel),v=el.value;el.innerHTML=(first?`<option value="">${first}</option>`:'')+opts.map(o=>`<option value="${esc(o.id)}">${esc(o.name)}</option>`).join('');if([...el.options].some(o=>o.value===v))el.value=v}
+function fillSel(sel,opts,first){const el=$(sel),v=el.value;el.innerHTML=(first?`<option value="">${first}</option>`:'')+opts.map(o=>`<option value="${esc(o.id)}">${o.kind?catIcon(o)+' ':o.type&&o.currency?accIcon(o)+' ':''}${esc(o.name)}</option>`).join('');if([...el.options].some(o=>o.value===v))el.value=v}
 function disableWrite(why){canWrite=false;document.querySelectorAll('#txForm button,#txForm input,#txForm select,#pGo,#pAmt,#pCat,#pNote,#tGo,#tAmt,#tNote,#tFrom,#tTo,#tSwap,#tToAmt,#fToAmt,#rSave,#rNbu,#copyPlan,.pin,.ed input,.ed select,.cl input,.cl button,form[data-kind] input,form[data-kind] button,.add button,.add input,.add select').forEach(e=>e.disabled=true);if(why){msg('#fMsg',why,1);msg('#pMsg',why,1)}}
 
 function render(){
@@ -383,7 +398,7 @@ function render(){
   $('#total').textContent=A.length?money(tot):'—';$('#total').classList.toggle('neg',tot<0);
   $('#kIn').textContent=money(mIn);$('#kOut').textContent=money(mOut);
   const kn=$('#kNet');kn.textContent=(mIn-mOut>0?'+':'')+money(mIn-mOut);kn.className=mIn-mOut<0?'neg':'inc';
-  $('#accs').innerHTML=A.length?A.map(a=>{const b=accBal(a,asOf);return `<div class="acc ${a.type==='card'?'card g'+(A.filter(x=>x.type==='card').indexOf(a)%4):'cash'}"><div class="t">${TYPES[a.type]||'Счёт'} · ${a.currency}</div><div class="n">${esc(a.name)}</div><div class="b ${b<0?'neg':''}">${cm(b,a.currency)}${a.currency!=='UAH'?`<small class="eq">≈ ${money(uah(b,a.currency))}</small>`:''}</div></div>`}).join(''):'<div class="empty">Счетов пока нет — добавьте их в настройках внизу страницы.</div>';
+  $('#accs').innerHTML=A.length?A.map(a=>{const b=accBal(a,asOf);return `<div class="acc ${a.type==='card'?'card g'+(A.filter(x=>x.type==='card').indexOf(a)%4):'cash'}"><span class="abig" aria-hidden="true">${accIcon(a)}</span><div class="t">${TYPES[a.type]||'Счёт'} · ${a.currency}</div><div class="n">${esc(a.name)}</div><div class="b ${b<0?'neg':''}">${cm(b,a.currency)}${a.currency!=='UAH'?`<small class="eq">≈ ${money(uah(b,a.currency))}</small>`:''}</div></div>`}).join(''):'<div class="empty">Счетов пока нет — добавьте их в настройках внизу страницы.</div>';
   // selects
   fillSel('#fAcc',A);fillSel('#fTo',A);fillSel('#tFrom',A);fillSel('#tTo',A);
   if(A.length>1&&$('#tTo').value===$('#tFrom').value)$('#tTo').value=A.find(a=>a.id!==$('#tFrom').value).id;
@@ -391,13 +406,13 @@ function render(){
   fillSel('#fCat',C.filter(c=>c.kind===(kind==='income'?'income':'expense')));
   fillSel('#pCat',C.filter(c=>c.kind==='expense'));
   const cards=A.filter(a=>a.type==='card');if(!cards.some(c=>c.id===payCard))payCard=cards[0]?.id||null;
-  $('#payCards').innerHTML=cards.length?cards.map(c=>`<button type="button" data-card="${esc(c.id)}" class="${c.id===payCard?'on':''}">${esc(c.name)} · ${cm(accBal(c,td),c.currency)}</button>`).join(''):'<span class="mute">Добавьте карточный счёт в настройках.</span>';
+  $('#payCards').innerHTML=cards.length?cards.map(c=>`<button type="button" data-card="${esc(c.id)}" class="${c.id===payCard?'on':''}">${accIcon(c)} ${esc(c.name)} · ${cm(accBal(c,td),c.currency)}</button>`).join(''):'<span class="mute">Добавьте карточный счёт в настройках.</span>';
   // categories breakdown
   for(const[k,id,svg,lbl]of[['expense','#catOut','#pieOut','расходы'],['income','#catIn','#pieIn','доходы']]){
     const g={};for(const t of mT)if(t.type===k){const key=t.categoryId||'';g[key]=(g[key]||0)+tUAH(t)}
     const rows=Object.entries(g).sort((a,b)=>b[1]-a[1]),sum=rows.reduce((s2,r)=>s2+r[1],0);
     donut($(svg),rows,sum,lbl);
-    $(id).innerHTML=rows.length?rows.map(([c,v])=>`<div class="lg"><i style="background:${catColor(cat(c))}"></i><span>${esc(cat(c)?.name||'Без категории')}</span><b>${pctS(v,sum)}</b><small>${money(v)}</small></div>`).join(''):'<div class="empty">Нет данных за месяц</div>';
+    $(id).innerHTML=rows.length?rows.map(([c,v])=>`<div class="lg"><i style="background:${catColor(cat(c))}"></i><span>${catIcon(cat(c))} ${esc(cat(c)?.name||'Без категории')}</span><b>${pctS(v,sum)}</b><small>${money(v)}</small></div>`).join(''):'<div class="empty">Нет данных за месяц</div>';
   }
   // filters
   const who=[...new Set(T.map(t=>t.by).filter(Boolean))];
@@ -406,8 +421,8 @@ function render(){
   const fw=$('#flWho').value,fa=$('#flAcc').value,ft=$('#flType').value;
   const list=mT.filter(t=>(!fw||t.by===fw)&&(!fa||t.accountId===fa||t.toAccountId===fa)&&(!ft||t.type===ft)).sort((a,b)=>b.date.localeCompare(a.date)||(b.createdAt||0)-(a.createdAt||0));
   if(!document.activeElement?.classList?.contains('tcat'))$('#txT tbody').innerHTML=list.map(t=>{const sign=t.type==='income'?'+':t.type==='expense'?'−':'';const cls=t.type==='income'?'inc':t.type==='expense'?'exp':'';
-    const c=t.type==='transfer'?'Перевод':canWrite&&db?`<select class="tcat" data-id="${esc(t.id)}" aria-label="Категория">${t.categoryId&&cat(t.categoryId)?'':'<option value="">Без категории</option>'}${C.filter(x=>x.kind===t.type).map(x=>`<option value="${esc(x.id)}" ${x.id===t.categoryId?'selected':''}>${esc(x.name)}</option>`).join('')}</select>`:esc(cat(t.categoryId)?.name||'Без категории');
-    const a=t.type==='transfer'?esc(acc(t.accountId)?.name||'?')+' → '+esc(acc(t.toAccountId)?.name||'?'):esc(acc(t.accountId)?.name||'Удалённый счёт');
+    const c=t.type==='transfer'?'🔁 Перевод':canWrite&&db?`<select class="tcat" data-id="${esc(t.id)}" aria-label="Категория">${t.categoryId&&cat(t.categoryId)?'':'<option value="">Без категории</option>'}${C.filter(x=>x.kind===t.type).map(x=>`<option value="${esc(x.id)}" ${x.id===t.categoryId?'selected':''}>${esc(x.name)}</option>`).join('')}</select>`:catIcon(cat(t.categoryId))+' '+esc(cat(t.categoryId)?.name||'Без категории');
+    const a=t.type==='transfer'?accIcon(acc(t.accountId))+' '+esc(acc(t.accountId)?.name||'?')+' → '+accIcon(acc(t.toAccountId))+' '+esc(acc(t.toAccountId)?.name||'?'):accIcon(acc(t.accountId))+' '+esc(acc(t.accountId)?.name||'Удалённый счёт');
     return `<tr><td>${dlabel(t.date)}</td><td>${c}</td><td>${a}</td><td>${esc(names[t.by]||'—')}</td><td>${t.via==='mono'?'<span class="tag">mono</span>':t.via==='voice'?'<span class="tag">голос</span>':t.via==='receipt'?'<span class="tag">чек</span>':''}${esc(t.note)}</td><td class="num ${cls}">${sign}${cm(t.amount,tCur(t))}${t.type==='transfer'&&t.toAmount&&curOf(t.toAccountId)!==tCur(t)?' → '+cm(t.toAmount,curOf(t.toAccountId)):''}${tCur(t)!=='UAH'&&t.type!=='transfer'?`<small>≈ ${money(tUAH(t))}</small>`:''}</td><td class="num">${canWrite?`<button class="x" data-del="${esc(t.id)}" aria-label="Удалить">Удалить</button>`:''}</td></tr>`}).join('');
   $('#txEmpty').hidden=list.length>0;
   // day table
@@ -454,20 +469,31 @@ function donut(el,rows,sum,lbl){const R=78,CI=2*Math.PI*R;let off=0,arcs='';
 function busy(sel){const a=document.activeElement;return a&&a.closest&&a.closest(sel)&&/INPUT|SELECT/.test(a.tagName)}
 function renderAccEd(asOf){if(busy('#accEd'))return;const w=canWrite&&db?'':'disabled';
   $('#accEd tbody').innerHTML=A.map(a=>{const used=T.some(t=>t.accountId===a.id||t.toAccountId===a.id),b=accBal(a,asOf);
-    return `<tr data-acc="${esc(a.id)}"><td><input data-f="name" maxlength="40" value="${esc(a.name)}" aria-label="Название" ${w}></td><td><select data-f="type" aria-label="Тип" ${w}><option value="card" ${a.type==='card'?'selected':''}>Карта</option><option value="cash" ${a.type==='cash'?'selected':''}>Наличные</option></select></td><td><select data-f="currency" aria-label="Валюта" ${used||w?'disabled title="Есть операции"':''}>${CURL.map(c=>`<option value="${c}" ${a.currency===c?'selected':''}>${CURS[c]} ${c}</option>`).join('')}</select></td><td class="num"><input class="einum" data-f="initial" inputmode="decimal" value="${+a.initial||0}" aria-label="Начальный остаток" ${w}></td><td class="num ${b<0?'neg':''}">${cm(b,a.currency)}</td><td class="num">${w?'':`<button class="x" type="button" data-dacc="${esc(a.id)}" ${used?'disabled title="Есть операции"':''}>Удалить</button>`}</td></tr>`}).join('')||'<tr><td colspan="6" class="empty">Счетов пока нет — добавьте первый ниже.</td></tr>'}
+    return `<tr data-acc="${esc(a.id)}"><td><div class="nm"><button class="ico" type="button" data-icon-acc="${esc(a.id)}" aria-label="Значок счёта" ${w}>${accIcon(a)}</button><input data-f="name" maxlength="40" value="${esc(a.name)}" aria-label="Название" ${w}></div></td><td><select data-f="type" aria-label="Тип" ${w}><option value="card" ${a.type==='card'?'selected':''}>Карта</option><option value="cash" ${a.type==='cash'?'selected':''}>Наличные</option></select></td><td><select data-f="currency" aria-label="Валюта" ${used||w?'disabled title="Есть операции"':''}>${CURL.map(c=>`<option value="${c}" ${a.currency===c?'selected':''}>${CURS[c]} ${c}</option>`).join('')}</select></td><td class="num"><input class="einum" data-f="initial" inputmode="decimal" value="${+a.initial||0}" aria-label="Начальный остаток" ${w}></td><td class="num ${b<0?'neg':''}">${cm(b,a.currency)}</td><td class="num">${w?'':`<button class="x" type="button" data-dacc="${esc(a.id)}" ${used?'disabled title="Есть операции"':''}>Удалить</button>`}</td></tr>`}).join('')||'<tr><td colspan="6" class="empty">Счетов пока нет — добавьте первый ниже.</td></tr>'}
 function renderCatEd(){if(busy('.cl'))return;const w=canWrite&&db?'':'disabled';
   for(const[k,id]of[['expense','#catEdE'],['income','#catEdI']]){const l=C.filter(c=>c.kind===k);
     $(id).innerHTML=l.map((c,i)=>{const n=T.filter(t=>t.categoryId===c.id).length;
-      return `<li><i style="background:${catColor(c)}"></i><input data-cat="${esc(c.id)}" maxlength="40" value="${esc(c.name)}" aria-label="Название категории" ${w}><small>${n} опер.</small><button class="mv" type="button" data-mv="-1" data-id="${esc(c.id)}" aria-label="Выше" ${i===0||w?'disabled':''}>▲</button><button class="mv" type="button" data-mv="1" data-id="${esc(c.id)}" aria-label="Ниже" ${i===l.length-1||w?'disabled':''}>▼</button>${w?'':`<button class="x" type="button" data-dcat="${esc(c.id)}" ${n?'disabled title="Есть операции"':''}>Удалить</button>`}</li>`}).join('')||'<li class="empty">Категорий нет</li>'}}
+      return `<li><button class="ico" type="button" data-icon-cat="${esc(c.id)}" style="--c:${catColor(c)}" aria-label="Значок категории" ${w}>${catIcon(c)}</button><input data-cat="${esc(c.id)}" maxlength="40" value="${esc(c.name)}" aria-label="Название категории" ${w}><small>${n} опер.</small><button class="mv" type="button" data-mv="-1" data-id="${esc(c.id)}" aria-label="Выше" ${i===0||w?'disabled':''}>▲</button><button class="mv" type="button" data-mv="1" data-id="${esc(c.id)}" aria-label="Ниже" ${i===l.length-1||w?'disabled':''}>▼</button>${w?'':`<button class="x" type="button" data-dcat="${esc(c.id)}" ${n?'disabled title="Есть операции"':''}>Удалить</button>`}</li>`}).join('')||'<li class="empty">Категорий нет</li>'}}
 function showTab(){const h=location.hash.slice(1),t=TABS.includes(h)?h:h==='chek'?'operacii':'obzor';if(h==='chek')setTimeout(()=>$('#rFile').closest('.box').scrollIntoView({block:'center'}),50);
   document.querySelectorAll('[data-tab]').forEach(e=>e.hidden=e.dataset.tab!==t);
   document.querySelectorAll('.nav a').forEach(a=>{const on=a.getAttribute('href')==='#'+t;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   $('.month').style.display=['scheta','kategorii','import','nastroyki'].includes(t)?'none':'';requestAnimationFrame(drawAll)}
 addEventListener('hashchange',()=>{showTab();scrollTo(0,0)});
+let emoT=null;
+function emoOpen(btn,list,cur,onPick){emoClose();const d=document.createElement('div');d.className='emo';d.setAttribute('role','dialog');d.setAttribute('aria-label','Выбор значка');
+  d.innerHTML='<div class="eh">Выберите значок</div>'+list.map(e=>`<button type="button" class="${e===cur?'on':''}" data-emo="${e}" aria-label="${e}">${e}</button>`).join('');document.body.appendChild(d);
+  const r=btn.getBoundingClientRect(),w=d.offsetWidth,h=d.offsetHeight;d.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left))+'px';d.style.top=(r.bottom+h+8<innerHeight?r.bottom+6:Math.max(8,r.top-h-6))+'px';
+  d.addEventListener('click',e=>{const b=e.target.closest('[data-emo]');if(b){onPick(b.dataset.emo);emoClose()}});emoT=d;setTimeout(()=>d.querySelector('button.on,button')?.focus(),0)}
+function emoClose(){if(emoT){emoT.remove();emoT=null}}
+document.addEventListener('click',e=>{if(emoT&&!e.target.closest('.emo')&&!e.target.closest('[data-icon-cat],[data-icon-acc]'))emoClose();
+  const bc=e.target.closest('[data-icon-cat]'),ba=e.target.closest('[data-icon-acc]');if(!db||!canWrite)return;
+  if(bc){const c=cat(bc.dataset.iconCat);if(c)emoOpen(bc,c.kind==='income'?[...EMO_INC,...EMO_CAT]:EMO_CAT,catIcon(c),ic=>upd('categories',c.id,{icon:ic},'#catMsg'))}
+  if(ba){const a=acc(ba.dataset.iconAcc);if(a)emoOpen(ba,EMO_ACC,accIcon(a),ic=>upd('accounts',a.id,{icon:ic},'#accMsg'))}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')emoClose()});addEventListener('scroll',emoClose,{passive:true});
 function devCell(k,p,f){if(!p&&!f)return '<td class="num">—</td>';const d=f-p,good=k==='expense'?d<=0:d>=0,pct=p?Math.round(d/p*100):null;
   return `<td class="num ${good?'inc':'neg'}">${d>0?'+':''}${money(d)}${pct!==null?`<small>${pct>0?'+':pct<0?'−':''}${Math.abs(pct)}%</small>`:''}</td>`}
 function planRow(k,c,p,f){const pct=p?Math.min(f/p*100,100):0,over=p&&f>p,col=k==='expense'?(over?'var(--neg)':'var(--exp)'):'var(--inc)';
-  return `<tr><td><div class="pn">${esc(c?c.name:'Без категории')}</div>${p?`<div class="pb"><i style="width:${pct.toFixed(1)}%;background:${col}"></i></div>`:''}</td><td class="num">${c?`<input class="pin" data-plan="${esc(c.id)}" inputmode="decimal" value="${p||''}" placeholder="—" aria-label="План: ${esc(c.name)}" ${canWrite&&db?'':'disabled'}>`:'—'}</td><td class="num">${f?money(f):'—'}</td>${devCell(k,p,f)}</tr>`}
+  return `<tr><td><div class="pn">${catIcon(c)} ${esc(c?c.name:'Без категории')}</div>${p?`<div class="pb"><i style="width:${pct.toFixed(1)}%;background:${col}"></i></div>`:''}</td><td class="num">${c?`<input class="pin" data-plan="${esc(c.id)}" inputmode="decimal" value="${p||''}" placeholder="—" aria-label="План: ${esc(c.name)}" ${canWrite&&db?'':'disabled'}>`:'—'}</td><td class="num">${f?money(f):'—'}</td>${devCell(k,p,f)}</tr>`}
 function renderPlan(mT){
   $('#planM').textContent=$('#mlabel').textContent;
   const pmap={};for(const p of P)if(p.month===month)pmap[p.categoryId]=p.amount;
@@ -575,8 +601,8 @@ function applyRates(docs){const r=docs.find(d=>d.id==='rates');if(r){const o=r.d
 async function refreshNames(){if(!user)return;const ids=[...new Set(T.map(t=>t.by).filter(Boolean))];if(!ids.length)return;
   try{const ps=await user.profiles(ids);let ch=false;for(const id of ids){const n=ps?.[id]?.name||'';if(n&&names[id]!==n){names[id]=n;ch=true}}if(ch)render()}catch(e){}}
 const normTx=d=>{const o=d.data()||{};return{id:d.id,type:['income','expense','transfer'].includes(o.type)?o.type:'expense',amount:Math.abs(+o.amount||0),accountId:String(o.accountId||''),toAccountId:String(o.toAccountId||''),categoryId:String(o.categoryId||''),date:/^\d{4}-\d\d-\d\d$/.test(o.date)?o.date:'1970-01-01',note:String(o.note||''),by:String(o.by||''),createdAt:+o.createdAt||0,toAmount:Math.abs(+o.toAmount||0),currency:CURL.includes(o.currency)?o.currency:'',via:String(o.via||''),mcc:+o.mcc||0}};
-const normAcc=d=>{const o=d.data()||{};return{id:d.id,name:String(o.name||'Счёт'),type:o.type==='cash'?'cash':'card',currency:CURL.includes(o.currency)?o.currency:'UAH',initial:+o.initial||0,order:+o.order||0}};
-const normCat=d=>{const o=d.data()||{};return{id:d.id,name:String(o.name||'Категория'),kind:o.kind==='income'?'income':'expense',order:+o.order||0}};
+const normAcc=d=>{const o=d.data()||{};return{id:d.id,icon:String(o.icon||'').slice(0,16),bank:String(o.bank||''),name:String(o.name||'Счёт'),type:o.type==='cash'?'cash':'card',currency:CURL.includes(o.currency)?o.currency:'UAH',initial:+o.initial||0,order:+o.order||0}};
+const normCat=d=>{const o=d.data()||{};return{id:d.id,icon:String(o.icon||'').slice(0,16),name:String(o.name||'Категория'),kind:o.kind==='income'?'income':'expense',order:+o.order||0}};
 
 const API={key:'',name:''};
 try{API.key=localStorage.getItem('fb_key')||'';API.name=localStorage.getItem('fb_name')||''}catch(e){}

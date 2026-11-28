@@ -99,7 +99,7 @@ if (process.env.DATABASE_URL) {
 const str = (v, max) => String(v ?? '').slice(0, max);
 const num = v => (Number.isFinite(+v) ? Math.round(+v * 100) / 100 : 0);
 function clean(col, b) {
-  if (col === 'accounts') return { name: str(b.name, 40) || 'Счёт', type: b.type === 'cash' ? 'cash' : 'card', currency: CURS.includes(b.currency) ? b.currency : 'UAH', initial: num(b.initial), order: num(b.order) || Date.now() };
+  if (col === 'accounts') return { name: str(b.name, 40) || 'Счёт', type: b.type === 'cash' ? 'cash' : 'card', currency: CURS.includes(b.currency) ? b.currency : 'UAH', initial: num(b.initial), order: num(b.order) || Date.now(), icon: str(b.icon, 16) };
   if (col === 'plans') {
     if (!/^\d{4}-\d\d$/.test(b.month) || !b.categoryId) return null;
     return { month: b.month, categoryId: str(b.categoryId, 64), amount: Math.abs(num(b.amount)) };
@@ -113,7 +113,7 @@ function clean(col, b) {
     for (const c of ['EUR', 'USD', 'PLN']) { const v = num(b[c]); if (!(v > 0)) return null; r[c] = v; }
     return r;
   }
-  if (col === 'categories') return { name: str(b.name, 40) || 'Категория', kind: b.kind === 'income' ? 'income' : 'expense', order: num(b.order) || Date.now() };
+  if (col === 'categories') return { name: str(b.name, 40) || 'Категория', kind: b.kind === 'income' ? 'income' : 'expense', order: num(b.order) || Date.now(), icon: str(b.icon, 16) };
   const type = ['income', 'expense', 'transfer'].includes(b.type) ? b.type : null;
   const amount = Math.abs(num(b.amount));
   const date = /^\d{4}-\d\d-\d\d$/.test(b.date) ? b.date : null;
@@ -205,6 +205,7 @@ const server = http.createServer(async (req, res) => {
       if (!cur) return send(res, 404, { error: 'Не найдено' });
       if (b.name !== undefined) cur.name = str(b.name, 40).trim() || cur.name;
       if (b.order !== undefined) cur.order = num(b.order);
+      if (b.icon !== undefined) cur.icon = str(b.icon, 16);
       if (col === 'accounts') {
         if (b.type !== undefined) cur.type = b.type === 'cash' ? 'cash' : 'card';
         if (b.initial !== undefined) cur.initial = num(b.initial);
