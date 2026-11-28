@@ -310,6 +310,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding:10
     <div class="box"><h3>Категории доходов</h3><ul class="cl" id="catEdI"></ul>
       <form class="add c" data-kind="income"><label>Новая категория доходов<input maxlength="60" placeholder="Например, Аренда"></label><button>Добавить</button></form></div>
   </div>
+  <div class="rbtn" style="margin-top:14px"><button type="button" class="btn" id="catSet">Добавить популярный набор категорий</button></div>
   <p class="msg" id="catMsg"></p>
   <p class="note">Переименуйте категорию прямо в поле и нажмите Enter. Стрелками меняется порядок — он же порядок в списках и цвет на диаграммах. Удалить можно категорию без операций.</p>
 </section>
@@ -426,7 +427,7 @@ const parseAmt=v=>Math.round(parseFloat(String(v).replace(/\s/g,'').replace(',',
 const TYPES={cash:'Наличные',card:'Карта',savings:'Сбережения',loan:'Долг'};
 const PAL_E=['#ff6b5e','#ffa94d','#fcc419','#69db7c','#38d9a9','#4dabf7','#748ffc','#b197fc','#f783ac','#a9e34b','#22b8cf','#ff8787','#94a3b8'];
 const PAL_I=['#12b886','#4dabf7','#fab005','#845ef7','#ff922b','#20c997','#94a3b8'];
-const ICON_RULES=[[/продукт|еда|їжа|супермаркет|бакале/,'🛒'],[/кафе|ресторан|доставк|кофе|кав/,'☕'],[/транспорт|авто|такси|бензин|машин|паливо/,'🚗'],[/коммунал|комунал|квартплат|свет|газ|жкх/,'💡'],[/связ|интернет|інтернет|телефон|мобил/,'📱'],
+const ICON_RULES=[[/такси|таксі/,'🚕'],[/гигиен|гігієн|туалет/,'🧴'],[/сбереж|заощадж/,'🐷'],[/автомоб|машин/,'🚙'],[/продукт|еда|їжа|супермаркет|бакале/,'🛒'],[/кафе|ресторан|доставк|кофе|кав/,'☕'],[/транспорт|авто|такси|бензин|машин|паливо/,'🚗'],[/коммунал|комунал|квартплат|свет|газ|жкх/,'💡'],[/связ|интернет|інтернет|телефон|мобил/,'📱'],
   [/здоров|аптек|медиц|лікар|врач|лекарств/,'💊'],[/одежд|обув|одяг|взутт/,'👕'],[/дет|дитин|діт|школ|садик/,'🧸'],[/дом|быт|ремонт|мебел|побут|господар/,'🏠'],[/развлеч|розваг|кино|досуг|отдых|хобби|кіно/,'🎬'],[/подар|свят|праздн/,'🎁'],
   [/спорт|фитнес|фітнес|тренаж/,'🏋️'],[/путеш|отпуск|подорож|туризм|відпуст/,'✈️'],[/живот|питом|кот|собак|тварин/,'🐶'],[/красот|космет|салон|стриж|краса/,'💄'],[/образов|курс|учеб|навчан|книг|освіт/,'📚'],[/кредит|долг|борг|ипотек|іпотек/,'🏦'],
   [/налог|подат/,'🧾'],[/зарплат|заробіт|аванс/,'💼'],[/подработ|фриланс|підробіт|фріланс/,'💻'],[/кэшб|кешб|процент|депозит|відсот/,'💸'],[/инвест|дивиденд|акци|інвест/,'📈'],[/аренд|оренд/,'🔑'],[/пенси|пенсі/,'👴'],[/надходж|поступлен/,'📥']];
@@ -772,6 +773,11 @@ $('#thSeg').addEventListener('click',e=>{const b=e.target.closest('[data-th]');i
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>{if(getTheme()==='auto')applyTheme('auto')});
 applyTheme(getTheme());
 document.addEventListener('input',e=>{if(e.target.matches?.('.cl textarea'))fitTA(e.target)});addEventListener('hashchange',()=>requestAnimationFrame(()=>document.querySelectorAll('.cl textarea').forEach(fitTA)));addEventListener('resize',()=>document.querySelectorAll('.cl textarea').forEach(fitTA));
+const CAT_SET={expense:['Продукты','Кафе и рестораны','Транспорт','Такси','Автомобиль','Дом','Коммунальные платежи','Здоровье','Одежда','Связь','Развлечения','Подарки','Питомцы','Спорт','Гигиена и красота'],income:['Зарплата','Депозиты','Сбережения']};
+$('#catSet').addEventListener('click',async()=>{if(!db||!canWrite)return;const b=$('#catSet');b.disabled=true;let n=0;
+  const has=(k,name)=>{const st=name.toLowerCase().split(' ')[0].slice(0,5);return C.some(c=>c.kind===k&&c.name.toLowerCase().split(/[^a-zа-яёіїєґ]+/).some(w=>w.startsWith(st)))};
+  try{for(const k of ['expense','income']){let mx=Math.max(0,...C.filter(c=>c.kind===k).map(c=>c.order||0));for(const name of CAT_SET[k])if(!has(k,name)){await db.collection('categories').add({name,kind:k,order:++mx});n++}}
+    msg('#catMsg',n?`Добавлено категорий: ${n}. Уже существующие похожие категории пропущены.`:'Все категории из набора уже есть.')}catch(e){msg('#catMsg','Не удалось добавить',1)}finally{b.disabled=false}});
 $('#sOpen').addEventListener('click',sOpen);$('#sClose').addEventListener('click',sClose);$('#sSheet').addEventListener('click',e=>{if(e.target.id==='sSheet')sClose();const b=e.target.closest('[data-go]');if(b)sGo(b.dataset.go)});
 let sT;$('#sQ').addEventListener('input',()=>{clearTimeout(sT);sT=setTimeout(sRun,120)});['#sType','#sAcc','#sPer'].forEach(x=>$(x).addEventListener('change',sRun));
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();sOpen()}else if(e.key==='Escape'&&!$('#sSheet').hidden)sClose();else if(e.key==='Enter'&&e.target.id==='sQ'){const b=$('#sRes .sr');if(b)b.focus()}});
