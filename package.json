@@ -1,7 +1,7 @@
 {
-  "name": "family-budget",
+  "name": "fam-money",
   "version": "1.0.0",
-  "description": "Семейный бюджет: счета, категории, сальдо по дням, синхронизация для всей семьи",
+  "description": "FAM MONEY — семейный бюджет: счета, категории, план/факт, синхронизация для всей семьи",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"

@@ -1,12 +1,12 @@
 {
-  "name": "Семейный бюджет",
-  "short_name": "Бюджет",
+  "name": "FAM MONEY — семейный бюджет",
+  "short_name": "FAM MONEY",
   "lang": "ru",
   "start_url": "/#obzor",
   "scope": "/",
   "display": "standalone",
   "background_color": "#f3f4f6",
-  "theme_color": "#101318",
+  "theme_color": "#1f9d5c",
   "icons": [
     {
       "src": "/icon-192.png",

@@ -262,5 +262,5 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-store.init().then(() => server.listen(PORT, () => { console.log('Семейный бюджет запущен на порту ' + PORT); mono.start(); }))
+store.init().then(() => server.listen(PORT, () => { console.log('FAM MONEY запущен на порту ' + PORT); mono.start(); }))
   .catch(e => { console.error('Не удалось подключиться к базе:', e); process.exit(1); });
