@@ -159,7 +159,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding:10
     <div class="kpis">
       <div><span class="lbl">Доходы за месяц</span><b id="kIn" class="inc">—</b><span class="kp" id="kInP"></span></div>
       <div><span class="lbl">Расходы за месяц</span><b id="kOut" class="exp">—</b><span class="kp" id="kOutP"></span></div>
-      <div><span class="lbl">Итог месяца</span><b id="kNet">—</b></div>
+      <div><span class="lbl">Баланс месяца = доходы − расходы</span><b id="kNet">—</b><span class="kp" id="kNetP"></span></div>
     </div>
   </div>
   <div class="fig" id="saldoFig"><svg id="saldo" role="img" aria-label="Сальдо по дням"></svg></div>
@@ -236,6 +236,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding:10
 
 <section class="band" data-tab="operacii">
   <h2>Операции за месяц</h2>
+  <div class="isum" id="opSum"></div>
   <div class="filters"><select id="flWho" aria-label="Кто"></select><select id="flAcc" aria-label="Счёт"></select><select id="flType" aria-label="Тип"><option value="">Все типы</option><option value="expense">Расходы</option><option value="income">Доходы</option><option value="transfer">Переводы</option></select></div>
   <table class="stack" id="txT"><thead><tr><th>Дата</th><th>Категория</th><th>Счёт</th><th>Кто</th><th>Комментарий</th><th class="num">Сумма</th><th></th></tr></thead><tbody></tbody></table>
   <div class="empty" id="txEmpty" hidden>Операций за этот месяц пока нет.</div>
@@ -490,6 +491,7 @@ document.addEventListener('click',e=>{if(emoT&&!e.target.closest('.emo')&&!e.tar
   if(bc){const c=cat(bc.dataset.iconCat);if(c)emoOpen(bc,c.kind==='income'?[...EMO_INC,...EMO_CAT]:EMO_CAT,catIcon(c),ic=>upd('categories',c.id,{icon:ic},'#catMsg'))}
   if(ba){const a=acc(ba.dataset.iconAcc);if(a)emoOpen(ba,EMO_ACC,accIcon(a),ic=>upd('accounts',a.id,{icon:ic},'#accMsg'))}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')emoClose()});addEventListener('scroll',emoClose,{passive:true});
+function monthIO(m){let i=0,o=0;for(const t of T)if(t.date&&t.date.startsWith(m)){if(t.type==='income')i+=tUAH(t);else if(t.type==='expense')o+=tUAH(t)}return {i,o}}
 function devCell(k,p,f){if(!p&&!f)return '<td class="num">—</td>';const d=f-p,good=k==='expense'?d<=0:d>=0,pct=p?Math.round(d/p*100):null;
   return `<td class="num ${good?'inc':'neg'}">${d>0?'+':''}${money(d)}${pct!==null?`<small>${pct>0?'+':pct<0?'−':''}${Math.abs(pct)}%</small>`:''}</td>`}
 function planRow(k,c,p,f){const pct=p?Math.min(f/p*100,100):0,over=p&&f>p,col=k==='expense'?(over?'var(--neg)':'var(--exp)'):'var(--inc)';
@@ -509,6 +511,12 @@ function renderPlan(mT){
   }
   const kp=(o)=>o.tp?`план ${money(o.tp)} · ${Math.round(o.tf/o.tp*100)}%`:'план не задан';
   $('#kOutP').textContent=kp(tot.expense);$('#kInP').textContent=kp(tot.income);
+  const fi=tot.income.tf,fo=tot.expense.tf,bal=fi-fo,pv=monthIO(shiftM(month,-1)),pb=pv.i-pv.o,parts=[],sg=v=>(v>0?'+':'')+money(v);
+  if(fi>0)parts.push(bal>=0?`отложено ${Math.round(bal/fi*100)}% дохода`:`расходы больше доходов на ${money(-bal)}`);
+  if(pv.i||pv.o)parts.push(`прошлый месяц ${sg(pb)}`);if(tot.income.tp||tot.expense.tp)parts.push(`по плану ${sg(tot.income.tp-tot.expense.tp)}`);
+  $('#kNetP').textContent=parts.join(' · ')||'нет операций за месяц';
+  const n=T.filter(t=>t.date&&t.date.startsWith(month)&&t.type!=='transfer').length;
+  $('#opSum').innerHTML=`<div><span class="lbl">Доходы</span><b class="inc">${money(fi)}</b></div><div><span class="lbl">Расходы</span><b class="exp">${money(fo)}</b></div><div><span class="lbl">Баланс месяца</span><b class="${bal<0?'neg':'inc'}">${sg(bal)}</b></div><div><span class="lbl">Операций</span><b>${n}</b></div>`;
 }
 function renderRates(){for(const c of ['EUR','USD','PLN']){const i=$('#r'+c);if(document.activeElement!==i)i.value=R[c]}
   $('#rMeta').textContent=ratesMeta.updatedAt?`Обновлено ${new Date(ratesMeta.updatedAt).toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}${ratesMeta.source==='nbu'?' · курс НБУ'+(ratesMeta.date?' на '+ratesMeta.date:''):' · вручную'}`:'Курсы по умолчанию — проверьте и сохраните актуальные.'}
