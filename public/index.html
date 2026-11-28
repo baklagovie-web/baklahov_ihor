@@ -148,6 +148,16 @@ details.rtxt summary{cursor:pointer;color:var(--mute);font-size:13px;margin-top:
 .sres mark{background:color-mix(in srgb,var(--acc) 30%,transparent);color:inherit;border-radius:3px;padding:0 1px}
 tr.flash td{background:color-mix(in srgb,var(--acc) 22%,transparent)!important}
 @media(max-width:600px){.sbtn span{display:none}.sbtn{padding:0 14px}}
+.pm{width:48px;height:48px;min-height:48px;padding:0;border-radius:50%;font-size:30px;font-weight:700;line-height:1;color:#fff;display:grid;place-items:center;box-shadow:0 8px 18px -8px rgb(15 23 42/.45)}
+.pm.inc{background:linear-gradient(135deg,#34d399,#0f9f6e)}.pm.exp{background:linear-gradient(135deg,#ff8a5b,#e5483d)}.pm:hover{transform:translateY(-1px)}
+.qbox{width:min(100%,560px);max-height:calc(100vh - 32px);overflow:auto}
+.qamt{display:flex;align-items:baseline;gap:8px;border-bottom:2px solid var(--line);margin:4px 0 14px;padding-bottom:4px}.qamt:focus-within{border-color:var(--acc)}
+.qamt input{font-size:44px;font-weight:800;letter-spacing:-.02em;border:0;background:transparent;min-height:64px;padding:0;flex:1}.qamt input:focus{background:transparent;border:0}.qamt span{font-size:28px;font-weight:800;color:var(--mute)}
+.qbox.inc .qamt input{color:var(--inc)}.qbox.exp .qamt input{color:var(--exp)}
+.qcats{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.qc{display:grid;justify-items:center;gap:4px;padding:10px 4px;min-height:76px;border-radius:14px;background:var(--soft);border:2px solid transparent;font-size:12px;font-weight:700;line-height:1.2;text-align:center}
+.qc i{font-style:normal;font-size:24px}.qc.on{border-color:var(--ink);background:var(--panel)}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:30;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:16px;font-weight:700;font-size:14px;box-shadow:0 14px 30px -10px rgb(0 0 0/.4);width:max-content;max-width:calc(100vw - 32px);text-align:center}
 .rates{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}.rbtn{display:flex;gap:8px;flex-wrap:wrap}.rbtn .go{width:auto;flex:1}.rbtn #rNbu{margin-top:18px;min-height:52px;border-radius:16px}
 @media(max-width:600px){.pie{grid-template-columns:minmax(0,1fr)}.pie svg{max-width:200px}.cl li{grid-template-columns:40px minmax(0,1fr) auto auto auto}.cl li small{display:none}.pin{width:5em;padding:0 6px}.box{padding:16px}.plan table{font-size:13px}.box th,.box td{padding-inline:4px}.row{grid-template-columns:minmax(0,1fr)}.bars .r{grid-template-columns:minmax(0,7em) minmax(0,1fr) auto}.month b{min-width:7em}
 table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding:10px 12px;border-top:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute);font-weight:600}.stack td:empty{display:none}}
@@ -156,7 +166,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding:10
 
 <header class="band top">
   <div><h1>Семейный бюджет</h1><span id="sync" class="sync">Подключение…</span><button class="who" id="logout" type="button">Сменить пользователя</button></div>
-  <div class="tb"><button type="button" class="sbtn" id="sOpen" aria-label="Поиск операций" title="Поиск (Ctrl+K)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Поиск</span></button><div class="month"><button id="prev" aria-label="Предыдущий месяц">‹</button><b id="mlabel"></b><button id="next" aria-label="Следующий месяц">›</button></div></div>
+  <div class="tb"><button type="button" class="pm inc" id="qInc" aria-label="Добавить доход" title="Доход">+</button><button type="button" class="pm exp" id="qExp" aria-label="Добавить расход" title="Расход">−</button><button type="button" class="sbtn" id="sOpen" aria-label="Поиск операций" title="Поиск (Ctrl+K)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Поиск</span></button><div class="month"><button id="prev" aria-label="Предыдущий месяц">‹</button><b id="mlabel"></b><button id="next" aria-label="Следующий месяц">›</button></div></div>
   <nav class="nav" aria-label="Разделы"><a href="#obzor">Обзор</a><a href="#operacii">Операции</a><a href="#plan">План</a><a href="#scheta">Счета</a><a href="#kategorii">Категории</a><a href="#import">Импорт</a><a href="#nastroyki">Настройки</a></nav>
 </header>
 
@@ -340,6 +350,15 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding:10
   </div>
   <p class="msg" id="rcMsg"></p>
 </div></div>
+<div id="qSheet" class="ov" hidden><div class="box qbox" id="qBox" role="dialog" aria-modal="true" aria-labelledby="qTitle">
+  <div class="ph" style="margin-bottom:6px"><h2 id="qTitle">Новый расход</h2><button type="button" class="x" id="qClose">Закрыть</button></div>
+  <div class="qamt"><input id="qAmt" inputmode="decimal" placeholder="0" aria-label="Сумма" enterkeyhint="done"><span id="qCur">₴</span></div>
+  <div class="qcats" id="qCats" role="listbox" aria-label="Категория"></div>
+  <div class="row"><label>Счёт<select id="qAcc"></select></label><label>Дата<input type="date" id="qDate"></label></div>
+  <label>Комментарий<input id="qNote" maxlength="120" placeholder="Необязательно"></label>
+  <button class="go" id="qSave" type="button">Сохранить</button><p class="msg" id="qMsg"></p>
+</div></div>
+<div class="toast" id="toast" role="status" hidden></div>
 <div id="sSheet" class="ov" hidden><div class="box vbox sbox" role="dialog" aria-modal="true" aria-labelledby="sTitle">
   <div class="ph" style="margin-bottom:8px"><h2 id="sTitle">Поиск операций</h2><button type="button" class="x" id="sClose">Закрыть</button></div>
   <input id="sQ" type="search" placeholder="Магазин, категория, сумма, дата, комментарий…" autocomplete="off" enterkeyhint="search" aria-label="Что найти">
@@ -525,6 +544,21 @@ function sOpen(){fillSel('#sAcc',A,'Все счета');$('#sSheet').hidden=fals
 function sClose(){$('#sSheet').hidden=true}
 function sGo(id){const t=T.find(x=>x.id===id);if(!t)return;sClose();month=t.date.slice(0,7);['#flWho','#flAcc','#flType'].forEach(x=>$(x).value='');
   if(location.hash!=='#operacii')location.hash='#operacii';render();setTimeout(()=>{const r=document.querySelector(`#txT tr[data-tx="${CSS.escape(id)}"]`);if(r){r.scrollIntoView({block:'center',behavior:'smooth'});r.classList.add('flash');setTimeout(()=>r.classList.remove('flash'),2500)}},120)}
+let qKind='expense',qCat='',toastT;
+function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,3200)}
+function qOpen(k){if(!db||!canWrite){toast('Нет доступа к записи');return}qKind=k;const l=C.filter(c=>c.kind===k);let last='';try{last=localStorage.getItem('fb_q_'+k)||''}catch(e){}
+  qCat=l.some(c=>c.id===last)?last:(l[0]||{}).id||'';$('#qTitle').textContent=k==='income'?'Новый доход':'Новый расход';$('#qBox').className='box qbox '+(k==='income'?'inc':'exp');
+  $('#qSave').textContent=k==='income'?'Сохранить доход':'Сохранить расход';$('#qSave').className='go'+(k==='income'?'':' o');
+  fillSel('#qAcc',A);let la='';try{la=localStorage.getItem('fb_vacc')||''}catch(e){}if(acc(la))$('#qAcc').value=la;
+  $('#qAmt').value='';$('#qNote').value='';$('#qDate').value=today();$('#qMsg').textContent='';qCats();qCurL();$('#qSheet').hidden=false;setTimeout(()=>$('#qAmt').focus(),40)}
+function qCats(){$('#qCats').innerHTML=C.filter(c=>c.kind===qKind).map(c=>`<button type="button" class="qc ${c.id===qCat?'on':''}" data-qc="${esc(c.id)}" role="option" aria-selected="${c.id===qCat}"><i>${catIcon(c)}</i>${esc(c.name)}</button>`).join('')||'<p class="mute">Нет категорий — добавьте их в разделе «Категории».</p>'}
+function qCurL(){$('#qCur').textContent=CURS[curOf($('#qAcc').value)]}
+async function qSave(){const amt=parseAmt($('#qAmt').value);if(!(amt>0)){msg('#qMsg','Введите сумму',1);$('#qAmt').focus();return}
+  const accountId=$('#qAcc').value;if(!accountId)return msg('#qMsg','Сначала добавьте счёт в разделе «Счета»',1);if(!qCat)return msg('#qMsg','Выберите категорию',1);
+  $('#qSave').disabled=true;try{await db.collection('tx').add({type:qKind,amount:amt,accountId,categoryId:qCat,date:$('#qDate').value||today(),note:$('#qNote').value.trim().slice(0,120),currency:curOf(accountId),by:me||'',createdAt:Date.now()});
+    try{localStorage.setItem('fb_q_'+qKind,qCat);localStorage.setItem('fb_vacc',accountId)}catch(e){}
+    $('#qSheet').hidden=true;toast(`${qKind==='income'?'Доход':'Расход'} ${cm(amt,curOf(accountId))} · ${catIcon(cat(qCat))} ${cat(qCat)?.name||''} — записано`)}
+  catch(e){msg('#qMsg','Не удалось сохранить, попробуйте ещё раз',1)}finally{$('#qSave').disabled=false}}
 function devCell(k,p,f){if(!p&&!f)return '<td class="num">—</td>';const d=f-p,good=k==='expense'?d<=0:d>=0,pct=p?Math.round(d/p*100):null;
   return `<td class="num ${good?'inc':'neg'}">${d>0?'+':''}${money(d)}${pct!==null?`<small>${pct>0?'+':pct<0?'−':''}${Math.abs(pct)}%</small>`:''}</td>`}
 function planRow(k,c,p,f){const pct=p?Math.min(f/p*100,100):0,over=p&&f>p,col=k==='expense'?(over?'var(--neg)':'var(--exp)'):'var(--inc)';
@@ -620,6 +654,11 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-mv]'
 ['#flWho','#flAcc','#flType'].forEach(s=>$(s).addEventListener('change',render));
 $('#prev').addEventListener('click',()=>{month=shiftM(month,-1);render()});
 $('#next').addEventListener('click',()=>{month=shiftM(month,1);render()});
+$('#qInc').addEventListener('click',()=>qOpen('income'));$('#qExp').addEventListener('click',()=>qOpen('expense'));
+$('#qClose').addEventListener('click',()=>$('#qSheet').hidden=true);$('#qSheet').addEventListener('click',e=>{if(e.target.id==='qSheet')$('#qSheet').hidden=true;const b=e.target.closest('[data-qc]');if(b){qCat=b.dataset.qc;qCats()}});
+$('#qAcc').addEventListener('change',qCurL);$('#qSave').addEventListener('click',qSave);
+['#qAmt','#qNote'].forEach(x=>$(x).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();qSave()}}));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#qSheet').hidden)$('#qSheet').hidden=true});
 $('#sOpen').addEventListener('click',sOpen);$('#sClose').addEventListener('click',sClose);$('#sSheet').addEventListener('click',e=>{if(e.target.id==='sSheet')sClose();const b=e.target.closest('[data-go]');if(b)sGo(b.dataset.go)});
 let sT;$('#sQ').addEventListener('input',()=>{clearTimeout(sT);sT=setTimeout(sRun,120)});['#sType','#sAcc','#sPer'].forEach(x=>$(x).addEventListener('change',sRun));
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();sOpen()}else if(e.key==='Escape'&&!$('#sSheet').hidden)sClose();else if(e.key==='Enter'&&e.target.id==='sQ'){const b=$('#sRes .sr');if(b)b.focus()}});
