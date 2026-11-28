@@ -12,8 +12,8 @@ const CURS = ['UAH', 'EUR', 'USD', 'PLN'];
 const INDEX = fs.readFileSync(path.join(__dirname, 'public', 'index.html'));
 const STATIC = {
   '/manifest.webmanifest': 'application/manifest+json; charset=utf-8',
-  '/icon-192.png': 'image/png',
-  '/icon-512.png': 'image/png',
+  '/fam-192.png': 'image/png',
+  '/fam-512.png': 'image/png',
   '/sw.js': 'text/javascript; charset=utf-8',
 };
 const FILES = Object.fromEntries(Object.keys(STATIC).map(p => [p, fs.readFileSync(path.join(__dirname, 'public', p.slice(1)))]));
